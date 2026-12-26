@@ -4,18 +4,18 @@ Small, tested, plain-Python builds of the pieces inside LLM systems, each timed
 on one machine and checked against a real tool. Companion code for the series
 on [automatone.win](https://automatone.win).
 
-| Part | Folder | Topic |
-|---|---|---|
-| 1 | [`01-kv-cache/`](01-kv-cache/) | KV cache reuse and prefix invalidation, plus a prompt-cache sweep on Ollama |
-| 2 | [`02-bpe-tokenizer/`](02-bpe-tokenizer/) | BPE tokenizer and what Korean costs |
-| 3 | [`03-attention/`](03-attention/) | Attention from scratch: why 1/√d_k |
-| 4 | [`04-sampling/`](04-sampling/) | Temperature, top-k, top-p, and the order they run in |
-| 5 | [`05-backprop/`](05-backprop/) | Backprop from scratch: the two bugs that never throw |
-| 6 | [`06-mlp/`](06-mlp/) | An MLP in plain Python: init scale, log-sum-exp, NaN |
-| 7 | [`07-causal-mask/`](07-causal-mask/) | Train without a causal mask |
-| 8 | [`08-bm25/`](08-bm25/) | BM25 from scratch, checked against bm25s and rank_bm25 |
-| 9 | [`09-hybrid-search/`](09-hybrid-search/) | Hybrid search: BM25 + embeddings, fused with RRF |
-| 10 | [`10-ann-recall/`](10-ann-recall/) | ANN recall: brute force, LSH and HNSW on 100K vectors |
+| Part | Folder | Topic | Article |
+|---|---|---|---|
+| 1 | [`01-kv-cache/`](01-kv-cache/) | KV cache reuse and prefix invalidation, plus a prompt-cache sweep on Ollama | [Part 1](https://automatone.win/blog/kv-cache-reuse-from-scratch-prefix-invalidation) |
+| 2 | [`02-bpe-tokenizer/`](02-bpe-tokenizer/) | BPE tokenizer and what Korean costs | [Part 2](https://automatone.win/blog/bpe-tokenizer-from-scratch-korean-token-cost) |
+| 3 | [`03-attention/`](03-attention/) | Attention from scratch: why 1/√d_k | [Part 3](https://automatone.win/blog/attention-from-scratch-sqrt-dk-scaling-measured) |
+| 4 | [`04-sampling/`](04-sampling/) | Temperature, top-k, top-p, and the order they run in | [Part 4](https://automatone.win/blog/temperature-top-k-top-p-from-scratch-sampling-order) |
+| 5 | [`05-backprop/`](05-backprop/) | Backprop from scratch: the two bugs that never throw | [Part 5](https://automatone.win/blog/backpropagation-from-scratch-micrograd-two-silent-bugs) |
+| 6 | [`06-mlp/`](06-mlp/) | An MLP in plain Python: init scale, log-sum-exp, NaN | [Part 6](https://automatone.win/blog/mlp-from-scratch-pure-python-init-scale-logsumexp) |
+| 7 | [`07-causal-mask/`](07-causal-mask/) | Train without a causal mask | [Part 7](https://automatone.win/blog/causal-mask-missing-training-measured) |
+| 8 | [`08-bm25/`](08-bm25/) | BM25 from scratch, checked against bm25s and rank_bm25 | — |
+| 9 | [`09-hybrid-search/`](09-hybrid-search/) | Hybrid search: BM25 + embeddings, fused with RRF | — |
+| 10 | [`10-ann-recall/`](10-ann-recall/) | ANN recall: brute force, LSH and HNSW on 100K vectors | — |
 
 Every folder is self-contained, except `09-hybrid-search/`, which reads the corpus and queries of `08-bm25/` (see its README):
 
