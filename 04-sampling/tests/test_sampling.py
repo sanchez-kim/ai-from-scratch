@@ -109,6 +109,8 @@ def test_equal_logits_rank_by_lower_token_id():
     tied = [(5, 1.0), (2, 1.0), (9, 1.0), (1, 0.0)]
     assert [tok for tok, _ in ranked(tied)] == [2, 5, 9, 1]
     assert [tok for tok, _ in top_k(tied, 2)] == [2, 5]
+    for t in (0, -1):
+        assert temperature(tied, t) == temperature(list(reversed(tied)), t) == [(2, 1.0)]
 
 
 def test_softmax_does_not_overflow_on_large_logits():

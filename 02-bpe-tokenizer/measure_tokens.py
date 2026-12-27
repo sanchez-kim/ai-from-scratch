@@ -9,7 +9,7 @@ No timing is recorded.
 
 Tokenizers:
   ours-en     our BPE trained on English Wikipedia text only
-  ours-mixed  our BPE trained on the same number of bytes, half English, half Korean
+  ours-mixed  our BPE trained on two whole-line prefixes, roughly half English, half Korean
   cl100k_base, o200k_base   OpenAI's tokenizers via tiktoken
 
 Writes results/token-counts.json and results/merges-{en,mixed}.txt.
@@ -19,6 +19,7 @@ import hashlib
 import json
 import platform
 import re
+import statistics
 import subprocess
 import time
 from collections import Counter
@@ -168,12 +169,12 @@ def main():
     for name, tok in tokenizers.items():
         e = [tok.count(s) for s in eng]
         k = [tok.count(s) for s in kor]
-        ratios = sorted(b / a for a, b in zip(e, k))
+        ratios = [b / a for a, b in zip(e, k, strict=True)]
         flores[name] = {"english_tokens": sum(e), "korean_tokens": sum(k),
                         "korean_over_english": round(sum(k) / sum(e), 3),
                         "english_per_1000_chars": per_1000(sum(e), flores["chars"]["english"]),
                         "korean_per_1000_chars": per_1000(sum(k), flores["chars"]["korean"]),
-                        "median_sentence_ratio": round(ratios[len(ratios) // 2], 3)}
+                        "median_sentence_ratio": round(statistics.median(ratios), 3)}
 
     sweep = {}
     for name in ("ours-en", "ours-mixed"):

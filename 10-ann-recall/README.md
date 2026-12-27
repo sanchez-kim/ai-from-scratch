@@ -1,9 +1,14 @@
 # 10 · ANN recall: brute force, LSH and HNSW on 100K vectors
 
-Exact nearest-neighbour search and random-hyperplane LSH in about 70 lines
-(`ann/search.py`), twelve tests, and a recall sweep of
+Exact nearest-neighbour search and random-hyperplane LSH in
+[`ann/search.py`](ann/search.py), [tests](tests/) and a recall sweep of
 [hnswlib](https://github.com/nmslib/hnswlib) 0.8.0 on 100,000 real text
 embeddings and on 100,000 random vectors of the same size.
+
+Exact search ranks equal scores by document ID, including ties across the cutoff.
+For recall, supply at least one query and exactly `k` distinct reference IDs
+in the first `k` positions for every query. A search may return fewer than
+`k` results. Each missing hit still counts against the full denominator.
 
 | Script | What it does |
 |---|---|
@@ -23,6 +28,17 @@ Every number except `bench_qps.py` is a count or a recall, so a busy machine
 does not change it. `results/qps-smoke.json` is a smoke test of the timing
 script on 2,000 vectors and is not a measurement. The timing runs are
 `results/qps-real-2026-11-03-1422.json` and `results/qps-random-2026-11-03-1417.json`.
+
+## Reading the archived results
+
+The original partition could drop a lower ID when equal scores straddled the
+cutoff. A full stable sort reproduced every saved top 10 on both datasets.
+The updated search resolves boundary ties and replaces the old buckets on a
+second `add`. Timings in `results/` refer to the original implementation.
+
+The archived LSH report truncated two Wikipedia medians to integers. The
+candidate medians for 2 and 8 tables are 1,325.5 and 6,373.5. A new measurement
+retains the fractional part. Recall is unchanged.
 
 ## Run it
 

@@ -69,6 +69,13 @@ The function must return one unit-length vector per input, in order. Use a
 new file name tag in `common.py` so cached vectors from different models
 never mix.
 
+## Comparing hits on the 500 paraphrases
+
+Embeddings hit 322 questions. RRF with k = 60 hit 239, losing 104 and gaining
+21 relative to embeddings. The union of the two input hit sets covers 337.
+Relative to that union RRF lost 105 and gained 7. These comparisons use
+different baselines, so the gaps are 16.6 and 19.6 percentage points.
+
 ## Results
 
 - `results/hypothesis.md`: expectations, written before any measurement.
@@ -78,7 +85,7 @@ never mix.
 - `results/worked-example.json`: the query shown in the post, chosen by the rule written in `measure_fusion.py`.
 - `results/embed-throughput.json`: paragraphs and queries per second (2,000 and 500, median of 3), with `uptime` before and after.
 - `results/embed-throughput-smoke.json`: a smoke test of the timing harness only. Not a measurement.
-- `results/pytest.log`: the test run.
+- `results/pytest.log`: the original test run.
 
 ## Data licence
 

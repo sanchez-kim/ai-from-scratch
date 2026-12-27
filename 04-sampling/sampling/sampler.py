@@ -23,7 +23,7 @@ def ranked(cands):
 
 def temperature(cands, t):
     if t <= 0:
-        # The limit as t -> 0: all probability goes to the top token.
+        # Greedy policy at t <= 0. The smallest token id wins a tie.
         return ranked(cands)[:1]
     return [(tok, logit / t) for tok, logit in cands]
 

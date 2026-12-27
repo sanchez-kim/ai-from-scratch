@@ -22,6 +22,13 @@ batches. Only the attention mask changes:
 | `figures/make_mask_grid.py` | the animated 6×6 attention grid and loss curves (`mask-grid-v2.svg`) |
 | `figures/make_loss_chart.py` | loss by position when the input stops at that position, for the three masks (`loss-by-position-v2.svg`) |
 
+## Replaying the recorded windows
+
+The archived runs use commit [fca3b5e](https://github.com/sanchez-kim/ai-from-scratch/tree/fca3b5e47bda21c40ce75426120a83db2e45ecc0/07-causal-mask).
+That version excluded the last legal start of each split. Including it changes
+the range passed to `torch.randint`, so a fixed seed can produce different
+windows. Use a new tag for a new run to keep the archived measurements intact.
+
 ## Run it
 
 ```bash

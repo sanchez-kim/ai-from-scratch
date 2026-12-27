@@ -35,7 +35,8 @@ class Value:
         out = Value(self.data ** k, (self,), f"**{k}")
 
         def _backward():
-            self.grad += k * self.data ** (k - 1) * out.grad
+            if k != 0:  # x ** 0 is constant, even when x == 0 in Python.
+                self.grad += k * self.data ** (k - 1) * out.grad
         out._backward = _backward
         return out
 

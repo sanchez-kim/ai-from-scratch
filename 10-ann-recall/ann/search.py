@@ -6,9 +6,11 @@ import numpy as np
 
 def top_k_naive(corpus, query, k):
     """Plain Python: score every vector against the query, keep the k best."""
+    if k < 0:
+        raise ValueError("k must be nonnegative")
     scores = []
     for i, vec in enumerate(corpus):
-        scores.append((sum(a * b for a, b in zip(vec, query)), i))
+        scores.append((sum(a * b for a, b in zip(vec, query, strict=True)), i))
     # Highest score first; on a tie, the lower index wins, so results are stable.
     scores.sort(key=lambda s: (-s[0], s[1]))
     return [i for _, i in scores[:k]]
@@ -16,21 +18,42 @@ def top_k_naive(corpus, query, k):
 
 def top_k_exact(corpus, queries, k, block=200):
     """The same search with numpy: one matrix product per block of queries."""
+    if k < 0 or block <= 0:
+        raise ValueError("k must be nonnegative and block must be positive")
+    k = min(k, len(corpus))
     out = np.empty((len(queries), k), dtype=np.int64)
+    if k == 0:
+        return out
     for start in range(0, len(queries), block):
         scores = queries[start:start + block] @ corpus.T
-        # argpartition finds the k best without sorting all N scores...
-        part = np.argpartition(-scores, k - 1, axis=1)[:, :k]
+        if k == len(corpus):
+            out[start:start + block] = np.argsort(-scores, axis=1, kind="stable")
+            continue
+        # Partition at the first excluded score so a tie across k is detectable.
+        partition = np.argpartition(-scores, k, axis=1)
+        part = partition[:, :k]
         best = np.take_along_axis(scores, part, axis=1)
-        # ...then sort only those k, highest first, lower index on a tie.
         order = np.lexsort((part, -best), axis=1)
-        out[start:start + block] = np.take_along_axis(part, order, axis=1)
+        ranked = np.take_along_axis(part, order, axis=1)
+        excluded = scores[np.arange(len(scores)), partition[:, k]]
+        for i in np.flatnonzero(best.min(axis=1) == excluded):
+            ranked[i] = np.argsort(-scores[i], kind="stable")[:k]
+        out[start:start + block] = ranked
     return out
 
 
 def recall_at_k(found, truth, k):
     """Share of the true top-k that the search returned, averaged over queries."""
-    per_query = [len(set(f[:k]) & set(t[:k])) / k for f, t in zip(found, truth)]
+    if k <= 0:
+        raise ValueError("recall needs a positive k")
+    per_query = []
+    for f, t in zip(found, truth, strict=True):
+        expected = set(t[:k])
+        if len(expected) != k:
+            raise ValueError("each reference top-k must contain k distinct ids")
+        per_query.append(len(set(f[:k]) & expected) / k)
+    if not per_query:
+        raise ValueError("recall needs at least one query")
     return sum(per_query) / len(per_query)
 
 
@@ -48,7 +71,6 @@ class HyperplaneLSH:
         self.planes = rng.standard_normal((n_tables * n_bits, dim)).astype(np.float32)
         self.n_tables, self.n_bits = n_tables, n_bits
         self.powers = 1 << np.arange(n_bits)
-        self.tables = [defaultdict(list) for _ in range(n_tables)]
 
     def keys(self, x):
         """(n, dim) vectors -> (n_tables, n) integer bucket keys."""
@@ -56,13 +78,17 @@ class HyperplaneLSH:
         return (bits @ self.powers).T
 
     def add(self, corpus):
-        self.corpus = corpus
-        for table, row in zip(self.tables, self.keys(corpus)):
+        """Index this corpus, replacing any previous corpus and buckets."""
+        tables = [defaultdict(list) for _ in range(self.n_tables)]
+        for table, row in zip(tables, self.keys(corpus)):
             for i, key in enumerate(row.tolist()):
                 table[key].append(i)
+        self.corpus, self.tables = corpus, tables
 
     def search(self, query, k):
         """Returns (top-k ids, number of vectors scored)."""
+        if k < 0:
+            raise ValueError("k must be nonnegative")
         cand = set()
         for table, key in zip(self.tables, self.keys(query[None, :])[:, 0].tolist()):
             cand.update(table.get(key, ()))

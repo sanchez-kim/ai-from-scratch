@@ -1,8 +1,8 @@
 # 06 · An MLP in plain Python: init scale, log-sum-exp, NaN
 
 A character-level MLP that reads three letters of a name and predicts the
-next one, in about 120 lines of plain Python (`mlp/core.py`), with a
-hand-written backward pass. Eleven tests, and three deterministic measurements:
+next one, in about 130 lines of plain Python (`mlp/core.py`), with a
+hand-written backward pass, [tests](tests/) and three deterministic measurements.
 
 1. three init scales (std 1.0, std 0.01, 1/sqrt(fan_in)): loss curves and
    how many hidden tanh units start out stuck at +-1;
@@ -22,6 +22,13 @@ hand-written backward pass. Eleven tests, and three deterministic measurements:
 | `bench_epoch.py` | wall-clock time of one epoch; run it on an idle machine (`results/epoch-2026-11-03.json`) |
 | `figures/make_init_and_nan.py` | the animated figure (`init-and-nan-v2.svg`) |
 | `figures/make_loss_curves.py` | the loss-curve chart (`init-loss-curves-v2.svg`) |
+
+## Replaying the training curves
+
+The archived results use commit [fca3b5e](https://github.com/sanchez-kim/ai-from-scratch/tree/fca3b5e47bda21c40ce75426120a83db2e45ecc0/06-mlp).
+The stable loss now stays in shifted coordinates. This fixes loss and probability
+errors for large common offsets. Small differences in rounding also change the
+high-learning-rate trajectories. Use the archived commit for an exact replay.
 
 ## Run it
 

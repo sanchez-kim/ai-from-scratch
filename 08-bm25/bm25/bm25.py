@@ -28,7 +28,7 @@ class BM25:
         self.k1, self.b = k1, b
         self.N = len(docs)
         self.doc_len = [len(d) for d in docs]
-        self.avgdl = sum(self.doc_len) / self.N
+        self.avgdl = sum(self.doc_len) / self.N if self.N else 0.0
         # Inverted index: word -> list of (doc number, tf). Only documents
         # that contain the word are listed, so a query touches few documents.
         self.postings = {}

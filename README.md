@@ -25,7 +25,30 @@ uv venv && uv sync
 uv run pytest
 ```
 
-Raw measurement output lives in each folder's `results/` and is committed on
-purpose: every number in the posts comes from those files.
+## Check the series
+
+Run these commands from the repository root with Python 3.12. Use the first
+command for a fresh checkout or after a lock file changes.
+
+```bash
+python3 check.py --sync
+python3 check.py
+```
+
+`--sync` uses uv and each part's lock file. The second command uses the
+existing `.venv` in each part. Both run all part tests and the cross-part
+checks in [`checks/`](checks/). The tests use small fixtures and the saved
+results. They do not start a model server or rerun the benchmarks.
+
+The measurements in each `results/` directory belong to a specific version
+of the code. The initial archive is [`fca3b5e`](https://github.com/sanchez-kim/ai-from-scratch/tree/fca3b5e47bda21c40ce75426120a83db2e45ecc0).
+Use the revision cited by the article to reproduce that run. Current code
+also tests boundary cases discovered after the measurements.
+
+[`checks/measurements.json`](checks/measurements.json) records the original
+file hashes. A changed or missing result fails the check. Keep new measurements
+separate until their inputs, code revision and article have been reviewed
+together. The checks also recompute retrieval scores from individual ranks
+and compare the gains and losses against each baseline used in the READMEs.
 
 MIT licensed. See [LICENSE](LICENSE).

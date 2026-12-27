@@ -38,7 +38,7 @@ def main():
             results = [lsh.search(q, K) for q in queries]
             scanned = np.array([r[1] for r in results])
             rows.append({"tables": n_tables, "recall_at_10": round(recall_at_k([r[0] for r in results], truth, K), 4),
-                         "median_vectors_scored": int(np.median(scanned)),
+                         "median_vectors_scored": float(np.median(scanned)),
                          "mean_share_of_corpus_scored": round(float(scanned.mean() / len(corpus)), 4),
                          "largest_bucket_table_0": max(len(v) for v in lsh.tables[0].values()),
                          "formula_chance_for_median_10th_neighbour": round(collision_chance(cos10, N_BITS, n_tables), 4)})

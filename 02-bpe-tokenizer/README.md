@@ -1,7 +1,7 @@
 # 02 · BPE tokenizer and what Korean costs
 
 A byte-level BPE tokenizer in about 70 lines of plain Python
-(`bpe/tokenizer.py`: train merges, encode, decode), seven tests, and token
+(`bpe/tokenizer.py`: train merges, encode, decode), [tests](tests/), and token
 counts for English prose, Korean prose and Python code with four tokenizers:
 
 | Name | What it is |
@@ -46,6 +46,18 @@ later download got the same text.
 Every 4th topic (in list order) is held out for testing. The tokenizers never
 see the test articles, the code or FLORES.
 
+## Reading the measurements
+
+The English-only run used 542,368 bytes from all 123 training topics. The mixed
+run used two whole-line prefixes totaling 540,627 bytes. The English prefix
+covered 58 topics and the Korean one 26, including a partial article at the end
+of each. The topic coverage varied along with the language mix.
+
+The archived `median_sentence_ratio` in `results/token-counts.json` selected
+the upper middle sentence for 1,012 pairs. A fresh run averages the middle two
+values (4.479 for English-only and 2.359 for cl100k_base). The token totals
+and aggregate ratios are unchanged.
+
 ## Results
 
 - `results/hypothesis.md`: expectations, written before the first count.
@@ -57,7 +69,7 @@ see the test articles, the code or FLORES.
 - `results/roundtrip.json`: round-trip check on every data file.
 - `results/pytest.log`: the test run below.
 
-## Test log
+## Original test log
 
 ```
 $ uv run pytest -v

@@ -1,6 +1,6 @@
 # 05 · Backprop from scratch: the two bugs that never throw
 
-A scalar autograd `Value` class in 66 non-blank lines of plain Python
+A scalar autograd `Value` class in 67 non-blank lines of plain Python
 (`backprop/value.py`), written in the style of Andrej Karpathy's
 [micrograd](https://github.com/karpathy/micrograd) (MIT). The code here is my
 own. Next to it are two silent backprop bugs, tests that catch them, and two

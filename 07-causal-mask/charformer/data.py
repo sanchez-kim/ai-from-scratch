@@ -30,7 +30,8 @@ def load(path=DATA, val_fraction=0.1):
 
 def batch(ids, batch_size, context, generator):
     """Random windows. y is x shifted left by one: y[t] is the character after x[t]."""
-    starts = torch.randint(len(ids) - context - 1, (batch_size,), generator=generator)
+    # high is exclusive. The last target may be the last id.
+    starts = torch.randint(len(ids) - context, (batch_size,), generator=generator)
     x = torch.stack([ids[s:s + context] for s in starts])
     y = torch.stack([ids[s + 1:s + context + 1] for s in starts])
     return x, y

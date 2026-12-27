@@ -8,7 +8,7 @@ import math
 
 
 def dot(a, b):
-    return sum(x * y for x, y in zip(a, b))
+    return sum(x * y for x, y in zip(a, b, strict=True))
 
 
 def cosine(a, b):
@@ -19,7 +19,8 @@ def cosine(a, b):
     the cheaper dot product.
     """
     norm = math.sqrt(dot(a, a)) * math.sqrt(dot(b, b))
-    return dot(a, b) / norm if norm else 0.0
+    product = dot(a, b)
+    return product / norm if norm else 0.0
 
 
 def normalise(a):
@@ -44,6 +45,8 @@ def rrf(rankings, k=60):
 def min_max(scored):
     """Rescale one list's scores to 0..1: best -> 1, worst kept -> 0."""
     values = [s for _, s in scored]
+    if not values:
+        return {}
     lo, hi = min(values), max(values)
     if hi == lo:
         return {doc: 1.0 for doc, _ in scored}

@@ -70,8 +70,11 @@ def cross_entropy(z, target, stable=True):
         total = sum(exps)
         probs = [e / total for e in exps]
         return -math.log(probs[target]), probs
-    lse = log_sum_exp(z)
-    return lse - z[target], [math.exp(v - lse) for v in z]
+    # Stay in shifted coordinates: m + log(2) can round back to m.
+    m = max(z)
+    shifted = [v - m for v in z]
+    lse = log_sum_exp(shifted)
+    return lse - shifted[target], [math.exp(v - lse) for v in shifted]
 
 
 def backward(p, cache, probs, target, g, weight=1.0):

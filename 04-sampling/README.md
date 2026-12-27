@@ -1,8 +1,12 @@
 # 04 · Temperature, top-k, top-p, and the order they run in
 
 Temperature, top-k, top-p and min-p in 71 lines of plain Python, comments included
-(`sampling/sampler.py`), ten tests, and a measurement on real next-token
+(`sampling/sampler.py`), [tests](tests/), and a measurement on real next-token
 probabilities from `qwen3.5:4b-q4_K_M`:
+
+At a temperature of zero the sampler selects a single token. The smallest
+token ID wins ties. This is a decoding rule. At positive temperatures equal
+logits retain equal softmax probabilities.
 
 | Script | What it does |
 |---|---|

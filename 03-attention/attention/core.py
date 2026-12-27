@@ -45,6 +45,10 @@ def split_heads(m, num_heads):
     Heads own columns, not rows: head h gets columns h*d to (h+1)*d
     of every token.
     """
+    if num_heads <= 0 or not m or not m[0] or len(m[0]) % num_heads:
+        raise ValueError("expected nonempty rows evenly divisible across positive heads")
+    if any(len(row) != len(m[0]) for row in m):
+        raise ValueError("rows must have equal width")
     d = len(m[0]) // num_heads
     return [[row[h * d:(h + 1) * d] for row in m] for h in range(num_heads)]
 
@@ -55,7 +59,7 @@ def merge_heads(heads):
 
 
 def multi_head_attention(x, wq, wk, wv, wo, num_heads, split=split_heads):
-    if len(x[0]) % num_heads:
+    if num_heads <= 0 or len(x[0]) % num_heads:
         raise ValueError("d_model must be divisible by num_heads")
     q, k, v = matmul(x, wq), matmul(x, wk), matmul(x, wv)
     heads = [
