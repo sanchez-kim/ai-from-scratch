@@ -10,6 +10,10 @@ For recall, supply at least one query and exactly `k` distinct reference IDs
 in the first `k` positions for every query. A search may return fewer than
 `k` results. Each missing hit still counts against the full denominator.
 
+The LSH implementation uses Python integers for keys of 64 bits or more
+so the highest bit still separates buckets. The recorded recall sweep uses
+the original, shorter keys.
+
 | Script | What it does |
 |---|---|
 | `download_data.py` | downloads two parquet shards (120,000 rows) at a pinned revision and checks their sha256; writes `results/data-manifest.json` |

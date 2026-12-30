@@ -1,4 +1,7 @@
+import math
 import random
+
+import pytest
 
 from kvcache.cache import (
     KVCache,
@@ -58,7 +61,7 @@ def test_cache_gives_identical_outputs_with_fewer_projections():
     # Every position must match, not just the last one. A cache that only
     # gets the final token right is a coincidence, not a cache.
     assert len(cached) == len(full) == len(cache) == len(tokens)
-    for i, (a, b) in enumerate(zip(full, cached)):
+    for i, (a, b) in enumerate(zip(full, cached, strict=True)):
         assert close(a, b), f"position {i} differs"
 
     # Positions see different prefixes, so their outputs differ. If they were
@@ -72,7 +75,7 @@ def test_cache_gives_identical_outputs_with_fewer_projections():
     stepwise = []
     for token in tokens:
         stepwise += decode_with_cache(stepper, [token], step_cache)
-    for a, b in zip(full, stepwise):
+    for a, b in zip(full, stepwise, strict=True):
         assert close(a, b)
 
     # Same values, less work: 6 projections against 1 + 2 + ... + 6 = 21.
@@ -103,7 +106,7 @@ def test_changing_one_token_invalidates_everything_after_it():
 
     combined = first[:kept] + tail
     expected = decode_without_cache(build_model(), new)
-    for i, (a, b) in enumerate(zip(expected, combined)):
+    for i, (a, b) in enumerate(zip(expected, combined, strict=True)):
         assert close(a, b), f"position {i} differs"
 
     # Before the change: untouched. From the change to the end: every output
@@ -121,11 +124,16 @@ def test_changing_one_token_invalidates_everything_after_it():
     assert kept2 == 5 and model.projections == 1
 
 
-class KeysOnlyCache(KVCache):
-    """The bug: truncate() forgets the values."""
+def test_cache_must_actually_hold_the_prefix_it_claims_to_reuse():
+    # No new tokens: attention will never run, so it cannot catch this for us.
+    cache = KVCache()
+    with pytest.raises(ValueError):
+        extend_cached(build_model(), cache, ["the"], ["the"])
 
-    def truncate(self, length):
-        del self.keys[length:]
+    decode_with_cache(build_model(), ["the"], cache)
+    cache.values.clear()
+    with pytest.raises(ValueError):
+        extend_cached(build_model(), cache, ["the"], ["the"])
 
 
 def test_broken_invalidation_is_silent_and_wrong():
@@ -133,24 +141,14 @@ def test_broken_invalidation_is_silent_and_wrong():
     new = ["the", "dog", "sat", "on", "the", "mat"]
     expected = decode_without_cache(build_model(), new)
 
-    # Bug 1: cut keys but not values. No exception: zip() in weighted_sum
-    # quietly pairs the new keys with stale values from the old prompt.
-    bad = KeysOnlyCache()
-    decode_with_cache(build_model(), old, bad)
-    tail, kept = extend_cached(build_model(), bad, old, new)
-    assert len(bad.keys) == 6 and len(bad.values) == 11
-    assert not close(tail[-1], expected[-1])
-
-    # Bug 2: skip truncation and append. The last token now attends over 11
-    # entries, 6 of them from a prompt that no longer exists.
+    # Skipping truncation leaves aligned keys and values but the wrong
+    # history. A length check alone cannot fix this case.
     stale = KVCache()
     decode_with_cache(build_model(), old, stale)
-    wrong = decode_with_cache(build_model(), new[kept:], stale)
+    wrong = decode_with_cache(build_model(), new[1:], stale)
     assert len(stale) == 11
     assert not close(wrong[-1], expected[-1])
 
-    # The correct cache passes the same check, so the two failures above come
-    # from the bugs and not from the comparison.
     good = KVCache()
     decode_with_cache(build_model(), old, good)
     right, _ = extend_cached(build_model(), good, old, new)
@@ -170,36 +168,40 @@ def test_softmax_is_stable_for_huge_scores():
 def test_weighted_sum_hand_value():
     # 0.25 * [4, 8] + 0.75 * [0, 4] = [1, 2] + [0, 3] = [1, 5]
     assert weighted_sum([0.25, 0.75], [[4.0, 8.0], [0.0, 4.0]]) == [1.0, 5.0]
+    # Truncating keys but keeping stale values must not produce a score.
+    with pytest.raises(ValueError):
+        weighted_sum([1.0], [[4.0, 8.0], [0.0, 4.0]])
+    with pytest.raises(ValueError):
+        weighted_sum([1.0], [])
+    with pytest.raises(ValueError):
+        weighted_sum([0.25, 0.75], [[4.0], [0.0, 4.0]])
 
 
 def test_attend_scales_scores_by_sqrt_of_dimension():
-    # query has d = 2, keys [2, 0] and [0, 0]: raw scores 2 and 0.
-    # Scaled by 1/sqrt(2): scores sqrt(2) and 0.
-    # Weight of the first value = e^1.41421 / (e^1.41421 + 1) = 4.1133 / 5.1133 = 0.80443.
-    # Without the scale it would be e^2 / (e^2 + 1) = 0.88080.
+    # A feature in the fourth column gives raw scores 2 and 0. The value
+    # width is one, the key count is two and the query width is four.
     model = TinyAttention({}, None, None, None)
-    out = model.attend([1.0, 1.0], [[2.0, 0.0], [0.0, 0.0]], [[1.0, 0.0], [0.0, 1.0]])
-    assert abs(out[0] - 0.80443) < 1e-4
-    assert abs(out[1] - 0.19557) < 1e-4
+    out = model.attend([0, 0, 0, 1], [[0, 0, 0, 2], [0, 0, 0, 0]], [[3], [-1]])
+    assert close(out, [(3 * math.e - 1) / (math.e + 1)])
 
 
 def test_attend_scale_uses_the_query_width_not_the_number_of_keys():
-    # d = 2 but three keys, so 1/sqrt(d) and 1/sqrt(#keys) differ.
-    # Raw scores 2, 0, 0; scaled by 1/sqrt(2): sqrt(2), 0, 0.
-    # First weight = e^1.41421 / (e^1.41421 + 2) = 4.11325 / 6.11325 = 0.67284,
-    # the other two 1 / 6.11325 = 0.16358 each.
-    # Scaling by 1/sqrt(3) instead would give e^1.1547 / (e^1.1547 + 2) = 0.61338.
     model = TinyAttention({}, None, None, None)
-    out = model.attend([1.0, 1.0], [[2.0, 0.0], [0.0, 0.0], [0.0, 0.0]],
-                       [[1.0, 0.0], [0.0, 1.0], [0.0, 1.0]])
-    assert abs(out[0] - 0.67284) < 1e-4
-    assert abs(out[1] - 2 * 0.16358) < 1e-4
+    # Appending a second zero-score key changes only the denominator.
+    score = math.exp(math.sqrt(2.0))
+    for zeros in (1, 2):
+        keys = [[2, 0]] + [[0, 0]] * zeros
+        values = [[1, 0]] + [[0, 1]] * zeros
+        out = model.attend([1, 1], keys, values)
+        assert close(out, [score / (score + zeros), zeros / (score + zeros)])
 
 
 def test_matvec_multiplies_rows_by_the_vector():
     # Not square, so rows and columns cannot be swapped by accident.
     # [1 2 3] . [1 2 3] = 1 + 4 + 9 = 14;  [4 5 6] . [1 2 3] = 4 + 10 + 18 = 32
     assert matvec([[1, 2, 3], [4, 5, 6]], [1, 2, 3]) == [14, 32]
+    with pytest.raises(ValueError):
+        matvec([[1, 2]], [1, 2, 3])
 
 
 def test_project_uses_each_matrix_for_its_own_output():
@@ -212,3 +214,17 @@ def test_project_uses_each_matrix_for_its_own_output():
     assert query == [5, 2]
     assert key == [2, 3]
     assert value == [8, 14]
+
+def test_extend_shorten_and_clear_a_single_live_cache():
+    model = build_model()
+    cache = KVCache()
+    previous = []
+    for prompt, kept in [(["the", "cat"], 0), (["the", "cat", "sat"], 2),
+                         (["the"], 1), (["the"], 1), ([], 0), (["dog"], 0)]:
+        model.projections = 0
+        tail, reused = extend_cached(model, cache, previous, prompt)
+        assert reused == kept
+        assert model.projections == len(prompt) - kept
+        assert tail == decode_without_cache(build_model(), prompt)[kept:]
+        assert len(cache.keys) == len(cache.values) == len(prompt)
+        previous = prompt

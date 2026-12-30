@@ -40,7 +40,10 @@ def np_multi_head(x, wq, wk, wv, wo, num_heads):
 
 
 def max_abs_diff(a, b):
-    return float(np.max(np.abs(np.array(a) - np.asarray(b))))
+    # Compare the full output. Broadcasting would hide a missing batch/row.
+    a, b = np.asarray(a), np.asarray(b)
+    assert a.shape == b.shape
+    return float(np.max(np.abs(a - b)))
 
 
 def test_matches_numpy_reference():
@@ -60,7 +63,9 @@ def test_weight_rows_sum_to_one():
     for d_k in (8, 64, 512):
         q, k = rand_matrix(rng, 4, d_k), rand_matrix(rng, 12, d_k)
         for scale in (None, 1.0):  # scaled and unscaled
-            for row in attention_weights(q, k, scale):
+            weights = attention_weights(q, k, scale)
+            assert len(weights) == len(q)
+            for row in weights:
                 assert len(row) == 12
                 assert all(w >= 0 for w in row)
                 assert abs(sum(row) - 1) < 1e-12
@@ -80,6 +85,14 @@ def test_scaling_off_vs_on():
     # Unscaled, one key takes almost all the weight. Scaled, the row stays spread out.
     assert max(off) > 0.99 and entropy_bits(off) < 0.1
     assert max(on) < 0.5 and entropy_bits(on) > 2.0
+
+
+def test_explicit_zero_and_custom_scale_reach_the_attention_output():
+    # With two keys scoring 0 and 2 and scalar values 0 and 1, the result
+    # is the second key's probability. A scale of zero is a uniform average.
+    q, k, v = [[1, 0]], [[0, 0], [2, 0]], [[0], [1]]
+    assert attention(q, k, v, scale=0) == [[0.5]]
+    assert attention(q, k, v, scale=0.5)[0][0] == pytest.approx(math.e / (1 + math.e))
 
 
 def split_heads_wrong_axis(m, num_heads):
@@ -151,10 +164,19 @@ def test_head_count_must_divide_d_model():
     rng = random.Random(5)
     x = rand_matrix(rng, 4, 8)
     w = [rand_matrix(rng, 8, 8) for _ in range(4)]
-    with pytest.raises(ValueError, match="divisible"):
-        multi_head_attention(x, *w, num_heads=3)
-    # 8 divides evenly by 2 and 4, so those still run.
-    assert len(multi_head_attention(x, *w, num_heads=4)) == 4
+    for heads in (0, 3):
+        with pytest.raises(ValueError):
+            multi_head_attention(x, *w, num_heads=heads)
+    # array_split can distribute all eight columns across heads of sizes
+    # 3, 3 and 2. The output shape would be valid despite unequal heads.
+    def uneven_split(m, n):
+        return [part.tolist() for part in np.array_split(np.asarray(m), n, axis=1)]
+
+    with pytest.raises(ValueError):
+        multi_head_attention(x, *w, num_heads=3, split=uneven_split)
+
+    expected = np_multi_head(*map(np.array, (x, *w)), num_heads=4)
+    assert max_abs_diff(multi_head_attention(x, *w, num_heads=4), expected) < 1e-9
 
 
 def test_variance_is_population_variance():

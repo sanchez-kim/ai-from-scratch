@@ -5,6 +5,7 @@ A ranking is a list of document ids, best first. A scored list is a list of
 """
 
 import math
+from fractions import Fraction
 
 
 def dot(a, b):
@@ -35,11 +36,15 @@ def rrf(rankings, k=60):
     Only ranks are used, so the lists' score scales never meet.
     Returns (doc id, fused score), best first; ties go to the smaller id.
     """
+    # Equal sums can round differently (1/2 + 1/12 and 1/3 + 1/4).
+    # Keep the scores exact through the tie-break, then return floats.
+    k = Fraction(k)
     fused = {}
     for ranking in rankings:
         for rank, doc in enumerate(ranking, start=1):
-            fused[doc] = fused.get(doc, 0.0) + 1.0 / (k + rank)
-    return sorted(fused.items(), key=lambda item: (-item[1], item[0]))
+            fused[doc] = fused.get(doc, 0) + 1 / (k + rank)
+    ordered = sorted(fused.items(), key=lambda item: (-item[1], item[0]))
+    return [(doc, float(score)) for doc, score in ordered]
 
 
 def min_max(scored):

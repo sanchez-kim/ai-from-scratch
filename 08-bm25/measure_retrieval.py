@@ -26,15 +26,23 @@ KINDS = ("lexical", "paraphrase")
 
 
 def evaluate(index, queries, gold, k=10):
+    if k <= 0:
+        raise ValueError("evaluation needs a positive cutoff")
     hits, rr, top_lens = [], [], []
-    for q, g in zip(queries, gold):
+    for q, g in zip(queries, gold, strict=True):
         top = [i for i, _ in index.search(q, k)]
         rank = top.index(g) + 1 if g in top else None
         hits.append(rank is not None)
         rr.append(1 / rank if rank else 0.0)
         top_lens.extend(index.doc_len[i] for i in top)
-    return {"recall@10": float(np.mean(hits)), "mrr@10": float(np.mean(rr)),
-            "mean_len_of_top10_docs": float(np.mean(top_lens)), "hits": hits}
+    if not hits:
+        raise ValueError("evaluation needs at least one query")
+    return {
+        f"recall@{k}": float(np.mean(hits)),
+        f"mrr@{k}": float(np.mean(rr)),
+        f"mean_len_of_top{k}_docs": float(np.mean(top_lens)) if top_lens else None,
+        "hits": hits,
+    }
 
 
 def overlap(query_tokens, doc_tokens):

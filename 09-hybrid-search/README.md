@@ -3,7 +3,7 @@
 Two retrievers over the same 10,000 Simple English Wikipedia paragraphs as
 Part 8 (`08-bm25`), and two ways to merge their ranked lists:
 
-- `hybrid/fusion.py` (~60 lines, standard library only): `cosine`, `dot`,
+- `hybrid/fusion.py` (standard library only): `cosine`, `dot`,
   `normalise`, `rrf(rankings, k=60)` and `sum_scores` (min-max each list,
   then add).
 - `hybrid/metrics.py`: recall@10, reciprocal rank (MRR@10 when averaged),
@@ -13,6 +13,11 @@ Part 8 (`08-bm25`), and two ways to merge their ranked lists:
 - `hybrid/embed.py`: the only file that turns text into vectors
   (sentence-transformers, `BAAI/bge-small-en-v1.5` pinned to commit
   `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`, CPU, 2 torch threads).
+
+RRF compares sums of reciprocals as exact fractions before breaking ties by
+document ID. For example, `1/2 + 1/12` and `1/3 + 1/4` both equal `7/12`.
+The original run added floats, which can order a tie by a rounding error.
+The returned scores are still floats.
 
 | Script | What it does |
 |---|---|
@@ -38,9 +43,15 @@ uv run python figures/make_method_chart.py
 nice -n 10 uv run python bench_embed.py --docs 2000 --queries 500 --repeats 3
 ```
 
-`data/` is not committed. `results/embeddings.json` records the sha256 of
-each cached `.npy`; `results/fusion.json` records the sha256 of the corpus
-and query files it read.
+`data/` is local. Before scoring, `measure_fusion.py` checks that the document
+and query IDs are unique and in the same order as the cached rows. It also
+checks the model revision, query prefix, input and vector file hashes, and
+that all three arrays contain compatible unit vectors. Run `embed_corpus.py`
+again if the inputs or model settings change.
+
+New runs store the input hashes with the vector hashes in
+`results/embeddings.json`. For the original release the input hashes come
+from `results/fusion.json`. Scoring stops if those hashes are unavailable.
 
 ## Choices fixed before measuring
 

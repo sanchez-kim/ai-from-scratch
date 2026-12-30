@@ -4,6 +4,17 @@ import random
 from sampling import min_p, ranked, run_chain, sample, softmax, temperature, top_k, top_p
 
 
+class Draw(random.Random):
+    """Supply an exact point on the sampling interval."""
+
+    def __init__(self, value):
+        super().__init__(0)
+        self.value = value
+
+    def random(self):
+        return self.value
+
+
 def from_probs(probs):
     # log(p) works as a logit: softmax() gives the same p back.
     return [(tok, math.log(p)) for tok, p in enumerate(probs)]
@@ -15,26 +26,20 @@ def test_temperature_to_zero_becomes_argmax():
     assert dict(softmax(temperature(cands, 0.01)))[1] > 0.9999
     # T=0 is the limit itself: only the argmax survives, every draw picks it.
     assert temperature(cands, 0) == [(1, 2.0)]
-    rng = random.Random(0)
-    assert {sample(cands, [("temperature", 0)], rng) for _ in range(200)} == {1}
+    for u in (0.0, math.nextafter(1.0, 0.0)):
+        assert sample(cands, [("temperature", 0)], Draw(u)) == 1
 
 
 def test_top_p_keeps_the_smallest_set_that_reaches_p():
-    cands = from_probs([0.5, 0.3, 0.15, 0.05])
-    assert [tok for tok, _ in top_p(cands, 0.79)] == [0, 1]
-    assert [tok for tok, _ in top_p(cands, 0.81)] == [0, 1, 2]
-    assert [tok for tok, _ in top_p(cands, 1.0)] == [0, 1, 2, 3]
-    # The token that crosses p stays in: 0.5 alone is below 0.75, so the 0.3
-    # token is kept. A loop that stopped before crossing would keep only [0].
-    assert [tok for tok, _ in top_p(cands, 0.75)] == [0, 1]
-    probs = dict(softmax(cands))
-    for p in (0.1, 0.5, 0.6, 0.9, 0.97):
-        kept = top_p(cands, p)
-        mass = sum(probs[tok] for tok, _ in kept)
-        assert mass >= p                                   # reaches p
-        assert mass - probs[kept[-1][0]] < p               # one fewer would not
-    # top-p renormalizes over what it gets: after top-k it only sees those tokens.
-    assert len(top_p(cands[:2], 0.6)) == 1                 # 0.5/0.8 = 0.625 >= 0.6
+    # The input is unordered. A filter must keep the original logits.
+    a, b, c, d = from_probs([0.5, 0.3, 0.15, 0.05])
+    shuffled = [c, b, d, a]
+    assert top_p(shuffled, 0.79) == [a, b]
+    assert top_p(shuffled, 0.81) == [a, b, c]
+    assert top_p(shuffled, 1.0) == shuffled
+    # Two identical logits give an exact boundary in binary arithmetic.
+    assert top_p([(2, 0.0), (1, 0.0)], 0.5) == [(1, 0.0)]
+    assert top_p([a, b], 0.6) == [a]  # 0.5 / (0.5 + 0.3) = 0.625
 
 
 def test_temperature_before_or_after_top_p_changes_the_survivors():
@@ -51,13 +56,15 @@ def test_temperature_before_or_after_top_p_changes_the_survivors():
 
 
 def test_same_survivors_give_the_same_final_distribution():
-    # Order only matters through the survivor set: with equal sets, temperature
-    # before or after the cut gives identical probabilities.
+    # Temperature 1/2 squares the weights. The top three are proportional
+    # to 16, 9 and 4 regardless of the order of these two operations.
     cands = from_probs([0.4, 0.3, 0.2, 0.1])
-    a = softmax(run_chain(cands, [("temperature", 0.7), ("top_k", 3)]))
-    b = softmax(run_chain(cands, [("top_k", 3), ("temperature", 0.7)]))
-    assert [t for t, _ in a] == [t for t, _ in b]
-    assert all(math.isclose(pa, pb) for (_, pa), (_, pb) in zip(a, b))
+    chain = [("temperature", 0.5), ("top_k", 3)]
+    for steps in (chain, chain[::-1]):
+        result = softmax(run_chain(cands, steps))
+        assert [tok for tok, _ in result] == [0, 1, 2]
+        for (_, actual), weight in zip(result, [16, 9, 4], strict=True):
+            assert math.isclose(actual, weight / 29, rel_tol=1e-12)
 
 
 def test_top_k_keeps_the_best_k_with_logits_unchanged():
@@ -87,22 +94,22 @@ def test_min_p_cutoff_is_a_fraction_of_the_top_probability():
     assert [tok for tok, _ in min_p(cands, 1.0)] == [0]
     # p = 0 turns the filter off.
     assert min_p(cands, 0) == cands
+    # min_p = 0.5 keeps both 0.5 and 0.3. A top_p of 0.5 would keep just one.
+    assert run_chain(cands[::-1], [("min_p", 0.5)]) == cands[:2]
 
 
 def test_sample_follows_the_survivor_probabilities():
-    rng = random.Random(0)
-    cands = from_probs([0.3, 0.7])
-    draws = 20000
-    hits = sum(sample(cands, [], rng) == 1 for _ in range(draws))
-    # Binomial(20000, 0.7): mean 14000, sd = sqrt(20000 * 0.7 * 0.3) = 64.8.
-    # Tolerance 4 sd = 260. Always-first-token gives 0, uniform gives 10000.
-    assert abs(hits - 14000) < 260
-    # Top-k = 1 leaves one survivor, so every draw is the argmax.
-    three = from_probs([0.2, 0.5, 0.3])
-    assert {sample(three, [("top_k", 1)], rng) for _ in range(300)} == {1}
-    # A token that was cut is never drawn.
-    cut = {sample(three, [("top_k", 2)], rng) for _ in range(2000)}
-    assert cut == {1, 2}
+    # Make the random draws straddle the *renormalised* boundary. Top-2
+    # keeps tokens 1 and 2 with weights 5/8 and 3/8, in that order.
+    cands = from_probs([0.2, 0.5, 0.3])
+    for draw, expected in [(0.0, 1), (0.624, 1), (0.626, 2), (0.999, 2)]:
+        assert sample(cands, [("top_k", 2)], Draw(draw)) == expected
+    # Identical seeds must replay a full stream, including after the first draw.
+    rng = random.Random(30)
+    draws = [sample(cands, [], rng) for _ in range(24)]
+    rng = random.Random(30)
+    uniforms = [rng.random() for _ in draws]
+    assert draws == [0 if u < 0.2 else 1 if u < 0.7 else 2 for u in uniforms]
 
 
 def test_equal_logits_rank_by_lower_token_id():

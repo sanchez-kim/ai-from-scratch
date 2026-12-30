@@ -1,6 +1,7 @@
 import sys
 import types
 
+import numpy as np
 import pytest
 
 import hybrid.embed as embed_module
@@ -21,7 +22,8 @@ class FakeSentenceTransformer:
 
     def encode(self, texts, **kwargs):
         self.calls.append((list(texts), kwargs))
-        return f"vectors for {len(texts)} texts"
+        # Distinct rows expose omission, reversal and returning None.
+        return np.eye(len(texts), 3, dtype=np.float32)
 
 
 @pytest.fixture
@@ -40,18 +42,22 @@ def test_prefix_goes_on_queries_only(fake_model):
     embed_module.embed(["a passage about bm25"])
     embed_module.embed(["what is bm25"], is_query=True)
     embed_module.embed(["what is bm25"], is_query=True, prefix="")
+    embed_module.embed(["first", "second"], is_query=True, prefix="Q: ")
     model = embed_module._model
     texts = [call[0] for call in model.calls]
     assert texts == [
         ["a passage about bm25"],             # passages: never prefixed
         [CARD_PREFIX + "what is bm25"],       # queries: the model card's prefix
         ["what is bm25"],                     # prefix="" turns it off
+        ["Q: first", "Q: second"],
     ]
 
 
 def test_encode_asks_for_unit_length_numpy_vectors(fake_model):
-    embed_module.embed(["one", "two"], batch_size=8)
-    (_, kwargs), = embed_module._model.calls
+    vectors = embed_module.embed(["one", "two"], batch_size=8)
+    np.testing.assert_array_equal(vectors, [[1, 0, 0], [0, 1, 0]])
+    (texts, kwargs), = embed_module._model.calls
+    assert texts == ["one", "two"]
     assert kwargs["normalize_embeddings"] is True
     assert kwargs["convert_to_numpy"] is True
     assert kwargs["batch_size"] == 8

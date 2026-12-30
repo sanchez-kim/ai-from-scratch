@@ -1,43 +1,33 @@
-import math
-from pathlib import Path
+"""Part 8 covers BM25 scoring. Here the contract is how it enters fusion."""
 
-import pytest
+import json
 
+from common import top_k
+from hybrid import data, rrf
 from hybrid.bm25 import BM25, tokenize
 
-PART8 = Path(__file__).resolve().parents[2] / "08-bm25" / "bm25" / "bm25.py"
-COPY = Path(__file__).resolve().parents[1] / "hybrid" / "bm25.py"
 
+def test_lexical_and_embedding_rankings_use_the_same_document_ids(tmp_path, monkeypatch):
+    # The embedding scores tie on docs 0 and 1. The only matching token
+    # is in the title of doc 1, with different case from the query.
+    docs = [{"id": "x", "title": "Red", "text": "first"},
+            {"id": "y", "title": "Bm25", "text": "second"},
+            {"id": "z", "title": "Gold", "text": "third"}]
+    queries = [{"kind": "paraphrase", "query": "absent", "gold_id": "x"},
+               {"kind": "lexical", "query": "BM25", "gold_id": "y"}]
+    for name, rows in [("data/corpus.jsonl", docs), ("results/queries.jsonl", queries)]:
+        path = tmp_path / name
+        path.parent.mkdir()
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    monkeypatch.setattr(data, "PART8", tmp_path)
 
-def test_copy_matches_part_8_except_the_header_line():
-    if not PART8.exists():
-        pytest.skip("08-bm25 is not next to this folder; the hand-value tests below still run")
-    lines = COPY.read_text().splitlines()
-    assert lines[0].startswith("# Copied unchanged from 08-bm25/bm25/bm25.py")
-    assert lines[1:] == PART8.read_text().splitlines()
-
-
-def test_tokenize_lowercases_and_keeps_numbers():
-    assert tokenize("BM25 Ranks, K1=1.5") == ["bm25", "ranks", "k1", "1", "5"]
-
-
-def test_toy_score_by_hand():
-    # Same toy as Part 8. Lengths 6, 3, 6, so avgdl = 5.
-    docs = [tokenize(t) for t in ["the cat sat on the mat", "the dog sat", "cats and dogs and a cat"]]
-    index = BM25(docs, k1=1.5, b=0.75)
-    # "cat": df = 2, N = 3, idf = ln(1 + 1.5 / 2.5) = ln(1.6).
-    # Document 0: tf 1, dl 6, norm = 0.25 + 0.75 * 6 / 5 = 1.15,
-    # term = ln(1.6) * 2.5 / (1 + 1.5 * 1.15) = ln(1.6) * 2.5 / 2.725.
-    assert index.score(["cat"], 0) == pytest.approx(math.log(1.6) * 2.5 / 2.725)
-    assert index.score(["cat"], 1) == 0.0
-
-
-def test_search_returns_exactly_k_hits_in_score_order():
-    # Four documents of 4 words: norm = 1. "cat" is in all four, idf = ln(10 / 9).
-    # term = idf * tf * 2.5 / (tf + 1.5): tf 4 -> 20/11, tf 3 -> 5/3, tf 2 -> 10/7.
-    docs = [["cat", "cat", "cat", "x"], ["cat", "y", "y", "y"],
-            ["cat", "cat", "z", "z"], ["cat", "cat", "cat", "cat"]]
-    idf = math.log(10 / 9)
-    hits = BM25(docs, k1=1.5, b=0.75).search(["cat"], k=2)
-    assert [i for i, _ in hits] == [3, 0]
-    assert [s for _, s in hits] == pytest.approx([idf * 20 / 11, idf * 5 / 3])
+    corpus = data.load_corpus()
+    index = BM25([tokenize(data.searchable_text(d)) for d in corpus])
+    dense = top_k([0.8, 0.8, 0.1], k=2)
+    assert dense == [0, 1]
+    for kind in ("lexical", "paraphrase"):
+        question, = data.load_queries(kind)
+        sparse = [i for i, _ in index.search(tokenize(question["query"]))]
+        assert sparse == ([1] if kind == "lexical" else [])
+        best = rrf([sparse, dense])[0][0]
+        assert corpus[best]["id"] == question["gold_id"]

@@ -1,11 +1,17 @@
 # 08 · BM25 from scratch, checked against bm25s and rank_bm25
 
-Okapi BM25 in plain Python (`bm25/bm25.py`, 55 non-blank lines: tokenizer,
-inverted index, one scoring formula), [tests](tests/), and measurements on 10,000 Simple English
+Okapi BM25 in plain Python (`bm25/bm25.py` contains the tokenizer,
+inverted index and scoring formula), [tests](tests/), and measurements on 10,000 Simple English
 Wikipedia paragraphs with two sets of synthetic questions.
 
 Part 9 reuses this **retrieval corpus** and both question sets. Part 10 uses held-out
 paragraphs from a separate collection of Wikipedia embeddings. See [Corpus and queries for later parts](#corpus-and-queries-for-later-parts).
+
+The [measurement tests](tests/test_measurement.py) follow a title-only match
+and a miss through indexing, ranking and evaluation. Every query needs a gold
+ID. Misses count in the denominator. An empty query set or a nonpositive
+cutoff is invalid. If no document was returned, the mean document length
+is `null`.
 
 ## Run it
 

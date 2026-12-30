@@ -39,9 +39,11 @@ def init_params(vocab, emb, block, hidden, scale, rng):
 
 def forward(p, ctx):
     """Logits for one context, plus what backward needs."""
+    if any(i < 0 or i >= len(p["C"]) for i in ctx):
+        raise ValueError("input character outside the vocabulary")
     x = [v for i in ctx for v in p["C"][i]]
     pre = list(p["b1"])
-    for xi, row in zip(x, p["W1"]):
+    for xi, row in zip(x, p["W1"], strict=True):
         for j, w in enumerate(row):
             pre[j] += xi * w
     h = [math.tanh(v) for v in pre]
@@ -65,6 +67,8 @@ def cross_entropy(z, target, stable=True):
     log(sys.float_info.max), and math.log raises ValueError when p[target]
     underflows to 0. A float library such as numpy returns inf or nan instead.
     """
+    if not 0 <= target < len(z):
+        raise ValueError("target outside the vocabulary")
     if not stable:
         exps = [math.exp(v) for v in z]
         total = sum(exps)
@@ -79,6 +83,8 @@ def cross_entropy(z, target, stable=True):
 
 def backward(p, cache, probs, target, g, weight=1.0):
     """Add d(loss)/d(param) * weight into g, a dict shaped like p."""
+    if not 0 <= target < len(probs):
+        raise ValueError("target outside the vocabulary")
     ctx, x, pre, h = cache
     dz = [weight * (q - (k == target)) for k, q in enumerate(probs)]
     dh = [0.0] * len(h)
