@@ -1,8 +1,9 @@
 # 03 · Attention from scratch: why 1/√d_k
 
-Scaled dot-product attention and multi-head attention in 69 lines of plain
-Python (`attention/core.py`), [tests](tests/), and one deterministic sweep that
-measures what the 1/√d_k scaling does to the attention weights.
+Scaled dot-product attention and multi-head attention in plain Python (`attention/core.py`), [tests](tests/), and one deterministic sweep that
+measures what the 1/√d_k scaling does to the attention weights. Query and key
+widths must match and each key needs one value. Ragged matrices and mismatched
+dimensions raise a `ValueError`.
 
 | File | What it does |
 |---|---|

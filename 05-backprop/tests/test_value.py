@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from backprop import (AssignValue, Value, backward_forgot_reversed, backward_recursive,
-                      central_diff, grad_check, numeric_grads)
+                      central_diff, forward_diff, grad_check, numeric_grads)
 from backprop.graphs import random_graph
 
 
@@ -13,8 +13,10 @@ def test_slope_of_x_squared_is_6_at_3():
     x = Value(3.0)
     (x * x).backward()
     assert x.grad == 6.0
-    # Nudge x and watch f(x) = x^2 move: the same slope.
-    assert central_diff(lambda t: t * t, 3.0, 1e-4) == pytest.approx(6.0, abs=1e-9)
+    # At h=0.5 the one-sided estimate is 2x+h, whereas the two-sided
+    # estimate of this quadratic is exactly 2x.
+    assert forward_diff(lambda t: t * t, 3.0, 0.5) == 6.5
+    assert central_diff(lambda t: t * t, 3.0, 0.5) == 6.0
 
 
 def test_diamond_adds_both_paths_and_assign_bug_keeps_one():
@@ -45,8 +47,14 @@ def test_backward_matches_finite_differences():
 
     vals = [Value(t) for t in xs]
     f(vals).backward()
-    expected = numeric_grads(lambda ts: f([Value(t) for t in ts]).data, xs)
-    for v, g in zip(vals, expected):
+
+    def scalar(ts):
+        x, y, z = ts
+        return ((x * y + math.tanh(z)) / (y * y + 1) - math.exp(x - z) * 0.3) * x
+
+    expected = numeric_grads(scalar, xs)
+    assert len(expected) == len(xs)
+    for v, g in zip(vals, expected, strict=True):
         assert v.grad == pytest.approx(g, rel=1e-7, abs=1e-9)
 
     # Random graphs with shared nodes: 50 graphs of 8 ops.
@@ -56,12 +64,12 @@ def test_backward_matches_finite_differences():
 
         def g(ts, seed=seed):
             ls, r, _ = random_graph(seed, 8)
-            for leaf, t in zip(ls, ts):
+            for leaf, t in zip(ls, ts, strict=True):
                 leaf.data = t
             # Recompute the forward pass with the nudged leaves.
             return _forward(r)
         num = numeric_grads(g, [v.data for v in leaves])
-        for v, n in zip(leaves, num):
+        for v, n in zip(leaves, num, strict=True):
             assert v.grad == pytest.approx(n, rel=1e-6, abs=1e-8)
 
 
@@ -115,6 +123,9 @@ def test_gradient_check_catches_both_bugs_on_a_shared_inner_node():
     def nested(v):
         a = v[0] * v[0]
         return a * 3 + a * 5
+    # A single wrong derivative on the second input must not be masked
+    # by a correct first derivative. AssignValue gives 3 instead of 6.
+    assert grad_check(lambda v: v[0] + v[1] * v[1], [2.0, 3.0], cls=AssignValue) == pytest.approx(3.0)
     assert grad_check(nested, [2.0]) < 1e-6
     assert grad_check(nested, [2.0], cls=AssignValue) > 1          # bug 1
     assert grad_check(nested, [2.0], backward=backward_forgot_reversed) > 1  # bug 2a
@@ -171,7 +182,7 @@ def test_backward_matches_plain_float_arithmetic():
     out = f(vals)
     assert out.data == pytest.approx(f(xs), rel=1e-12)           # forward value
     out.backward()
-    for v, n in zip(vals, numeric_grads(f, xs)):                 # float central diff
+    for v, n in zip(vals, numeric_grads(f, xs), strict=True):                 # float central diff
         assert v.grad == pytest.approx(n, rel=1e-6, abs=1e-8)
     # Forward value for the tanh / exp / pow primitives against math.
     x = Value(0.5)

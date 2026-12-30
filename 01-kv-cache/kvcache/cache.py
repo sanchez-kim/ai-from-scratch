@@ -8,7 +8,7 @@ import math
 
 
 def dot(a, b):
-    return sum(x * y for x, y in zip(a, b))
+    return sum(x * y for x, y in zip(a, b, strict=True))
 
 
 def matvec(matrix, vector):
@@ -24,8 +24,9 @@ def softmax(scores):
 
 
 def weighted_sum(weights, vectors):
-    width = len(vectors[0])
-    return [sum(w * v[i] for w, v in zip(weights, vectors)) for i in range(width)]
+    if len(weights) != len(vectors):
+        raise ValueError("each attention weight needs one value vector")
+    return [dot(weights, column) for column in zip(*vectors, strict=True)]
 
 
 class TinyAttention:
@@ -61,8 +62,7 @@ class KVCache:
         self.values.append(value)
 
     def truncate(self, length):
-        # Keys and values must always be cut together. If only the keys are
-        # cut, key i gets paired with a stale value and nothing raises.
+        # Every retained key must keep the value from the same position.
         del self.keys[length:]
         del self.values[length:]
 
@@ -109,8 +109,11 @@ def extend_cached(model, cache, old_tokens, new_tokens):
     """Serve `new_tokens` from a cache that holds `old_tokens`.
 
     Returns the outputs for the recomputed tail and how many tokens were
-    reused. This is what a prompt cache does between two requests.
+    reused. The caller supplies the matching old prompt. Checking lengths
+    alone cannot identify a different prompt of the same length.
     """
+    if len(cache) != len(old_tokens) or len(cache.values) != len(old_tokens):
+        raise ValueError("the cache must contain one key and value per old token")
     keep = reusable_prefix_length(old_tokens, new_tokens)
     cache.truncate(keep)
     return decode_with_cache(model, new_tokens[keep:], cache), keep

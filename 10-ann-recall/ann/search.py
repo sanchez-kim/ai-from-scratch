@@ -70,7 +70,10 @@ class HyperplaneLSH:
         rng = np.random.default_rng(seed)
         self.planes = rng.standard_normal((n_tables * n_bits, dim)).astype(np.float32)
         self.n_tables, self.n_bits = n_tables, n_bits
-        self.powers = 1 << np.arange(n_bits)
+        # Bit 63 is the sign bit of int64. Use Python integers for wide
+        # keys so distinct buckets never collapse when a high bit is set.
+        dtype = np.int64 if n_bits < 64 else object
+        self.powers = 1 << np.arange(n_bits, dtype=dtype)
 
     def keys(self, x):
         """(n, dim) vectors -> (n_tables, n) integer bucket keys."""

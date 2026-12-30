@@ -39,6 +39,15 @@ python3 check.py
 existing `.venv` in each part. Both run all part tests and the cross-part
 checks in [`checks/`](checks/). The tests use small fixtures and the saved
 results. They do not start a model server or rerun the benchmarks.
+For a new measurement, use a separate checkout. Several scripts write
+to the same paths as the published data.
+
+Tests should identify a change that would give a wrong answer. Use a
+hand-computed case, an independent implementation or a measurable property.
+For a bug fix, check that the test fails on the faulty code and passes after
+the fix. For example, the retrieval tests count a missed query even when
+the search returns no documents. The training tests check gradients as
+well as predictions.
 
 The measurements in each `results/` directory belong to a specific version
 of the code. The initial archive is [`fca3b5e`](https://github.com/sanchez-kim/ai-from-scratch/tree/fca3b5e47bda21c40ce75426120a83db2e45ecc0).

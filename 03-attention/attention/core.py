@@ -8,12 +8,12 @@ import math
 
 
 def matmul(a, b):
-    cols = list(zip(*b))
-    return [[sum(x * y for x, y in zip(row, col)) for col in cols] for row in a]
+    cols = list(zip(*b, strict=True))
+    return [[sum(x * y for x, y in zip(row, col, strict=True)) for col in cols] for row in a]
 
 
 def transpose(m):
-    return [list(col) for col in zip(*m)]
+    return [list(col) for col in zip(*m, strict=True)]
 
 
 def softmax(row):
@@ -36,6 +36,8 @@ def attention_weights(q, k, scale=None):
 
 def attention(q, k, v, scale=None):
     """Each output row is a weighted average of the rows of v."""
+    if len(k) != len(v):
+        raise ValueError("each key needs a value")
     return matmul(attention_weights(q, k, scale), v)
 
 

@@ -1,6 +1,6 @@
 # 02 · BPE tokenizer and what Korean costs
 
-A byte-level BPE tokenizer in about 70 lines of plain Python
+A byte-level BPE tokenizer in plain Python
 (`bpe/tokenizer.py`: train merges, encode, decode), [tests](tests/), and token
 counts for English prose, Korean prose and Python code with four tokenizers:
 

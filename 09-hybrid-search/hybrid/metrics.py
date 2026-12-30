@@ -26,6 +26,8 @@ def kendall_tau_b(x, y):
     correction of tau-b, so tied scores (BM25 gives 0 to many documents)
     do not count as agreement. 1 = same order, 0 = unrelated, -1 = reversed.
     """
+    if len(x) != len(y):
+        raise ValueError("each item needs both scores")
     n = len(x)
     c = d = tie_x = tie_y = 0
     for i in range(n):

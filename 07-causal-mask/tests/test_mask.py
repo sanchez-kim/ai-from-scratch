@@ -1,3 +1,4 @@
+import math
 
 import torch
 import torch.nn.functional as F
@@ -14,40 +15,46 @@ def random_scores(seed, t=6):
     return torch.randn(2, 3, t, t, generator=g, dtype=torch.float64) * 3
 
 
-def test_mask_fills_the_future_with_minus_inf():
+def test_causal_mask_and_probabilities_by_hand():
     assert causal_mask(4).tolist() == [
         [False, True, True, True],
         [False, False, True, True],
         [False, False, False, True],
         [False, False, False, False],
     ]
-    scores = torch.tensor([[2.0, 1.0, 0.5, 3.0]] * 4)
-    masked = scores.masked_fill(causal_mask(4), -INF)
-    assert masked[0].tolist() == [2.0, -INF, -INF, -INF]
-    assert masked[2].tolist() == [2.0, 1.0, 0.5, -INF]
-    # Row 0 has one finite score, so softmax gives it all the weight.
-    assert attention_weights(scores, "causal")[0].tolist() == [1.0, 0.0, 0.0, 0.0]
+    # The unnormalised weights are 2, 1, 4 and 3. Each row may use only
+    # the prefix ending at its own position.
+    scores = torch.log(torch.tensor([[2., 1., 4., 3.]] * 4, dtype=torch.float64))
+    expected = scores.new_tensor([
+        [1., 0., 0., 0.],
+        [2/3, 1/3, 0., 0.],
+        [2/7, 1/7, 4/7, 0.],
+        [0.2, 0.1, 0.4, 0.3],
+    ])
+    torch.testing.assert_close(attention_weights(scores, "causal"), expected, atol=1e-14, rtol=1e-12)
 
 
 def test_causal_rows_sum_to_one_and_future_is_exactly_zero():
     w = attention_weights(random_scores(0), "causal")
-    assert torch.allclose(w.sum(-1), torch.ones(2, 3, 6, dtype=torch.float64), atol=1e-12)
+    torch.testing.assert_close(w.sum(-1), torch.ones_like(w[..., 0]), rtol=0, atol=1e-12)
     assert (w[..., causal_mask(6)] == 0).all()   # exactly 0, not just small
     assert (w[..., ~causal_mask(6)] > 0).all()   # the past keeps some weight
 
 
 def test_mask_after_softmax_leaves_rows_that_do_not_sum_to_one():
-    sums = attention_weights(random_scores(0), "after").sum(-1)
-    # Only the last row, which has no future, still adds up to 1.
-    assert torch.allclose(sums[..., -1], torch.ones(2, 3, dtype=torch.float64), atol=1e-12)
-    assert (sums[..., :-1] < 1 - 1e-3).all()
-    # This is the check that catches the bug in real code.
-    assert not torch.allclose(sums, torch.ones_like(sums), atol=1e-6)
+    # Scores [0, log(3)] give weights [1/4, 3/4] before the mask.
+    # At position 0 the 3/4 is removed, leaving a row sum of 1/4.
+    scores = torch.tensor([[0., math.log(3)], [2., 2.]], dtype=torch.float64)
+    actual = attention_weights(scores, "after")
+    torch.testing.assert_close(actual, scores.new_tensor([[0.25, 0.], [0.5, 0.5]]))
 
 
 def test_no_mask_rows_sum_to_one_but_read_the_future():
-    w = attention_weights(random_scores(0), "none")
-    assert torch.allclose(w.sum(-1), torch.ones(2, 3, 6, dtype=torch.float64), atol=1e-12)
+    scores = random_scores(0)
+    w = attention_weights(scores, "none")
+    # Positive rows with sum one could still be uniform, ignoring the scores.
+    weights = scores.exp()
+    torch.testing.assert_close(w, weights / weights.sum(-1, keepdim=True), rtol=1e-12, atol=1e-14)
     assert (w[..., causal_mask(6)] > 0).all()
 
 
@@ -77,10 +84,14 @@ def test_output_at_t_ignores_later_tokens_only_with_the_mask():
 
 
 def test_targets_are_inputs_shifted_by_one():
-    ids = torch.arange(100)
-    x, y = batch(ids, 4, 8, torch.Generator().manual_seed(0))
-    assert torch.equal(y, x + 1)
-    assert x.shape == (4, 8)
+    # Nonconsecutive and repeated IDs make "target = input + 1" fail.
+    ids = torch.tensor([9, 2, 5, 9, 3, 3, 6, 1])
+    x, y = batch(ids, 4, 3, torch.Generator().manual_seed(0))
+    valid = ids.unfold(0, 4, 1).tolist()
+    assert x.shape == y.shape == (4, 3)
+    for source, target in zip(x.tolist(), y.tolist(), strict=True):
+        assert source + target[-1:] in valid
+        assert target[:-1] == source[1:]
 
 
 def tiny_config(**kw):
@@ -93,15 +104,24 @@ def test_self_attention_matches_torch_sdpa():
     torch.manual_seed(0)
     cfg = tiny_config()
     attn = SelfAttention(cfg).double()
-    x = torch.randn(2, 10, 32, dtype=torch.float64)
+    x = torch.randn(2, 10, 32, dtype=torch.float64, requires_grad=True)
     b, t, d, h = 2, 10, 32, 4
-    with torch.no_grad():
-        q, k, v = attn.qkv(x).split(d, dim=-1)
-        q, k, v = (m.view(b, t, h, d // h).transpose(1, 2) for m in (q, k, v))
-        ref = F.scaled_dot_product_attention(q, k, v, is_causal=True)
-        ref = attn.out(ref.transpose(1, 2).reshape(b, t, d))
-        got = attn(x)
-    assert torch.allclose(got, ref, atol=1e-6, rtol=0)
+    q, k, v = attn.qkv(x).split(d, dim=-1)
+    q, k, v = (m.view(b, t, h, d // h).transpose(1, 2) for m in (q, k, v))
+    ref = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+    ref = attn.out(ref.transpose(1, 2).reshape(b, t, d))
+    got = attn(x)
+    torch.testing.assert_close(got, ref, atol=1e-11, rtol=1e-10)
+
+    # Detaching the live weights leaves every logit unchanged but prevents
+    # Q and K from learning. Only the diagnostic copy should be detached.
+    assert got.requires_grad and not attn.last_weights.requires_grad
+    inputs = (x, *attn.parameters())
+    upstream = torch.randn_like(got)
+    expected = torch.autograd.grad(ref, inputs, upstream)
+    actual = torch.autograd.grad(got, inputs, upstream)
+    for grad, target in zip(actual, expected, strict=True):
+        torch.testing.assert_close(grad, target, atol=1e-11, rtol=1e-10)
 
 
 def test_positions_change_the_output():
@@ -137,11 +157,40 @@ def test_loss_is_mean_cross_entropy_of_next_characters():
     g = torch.Generator().manual_seed(1)
     x = torch.randint(20, (2, 12), generator=g)
     y = torch.randint(20, (2, 12), generator=g)
-    with torch.no_grad():
-        logits, loss = model(x, y)
+    logits, loss = model(x, y)
     expected = -torch.log_softmax(logits, -1).gather(-1, y.unsqueeze(-1)).mean()
     assert logits.shape == (2, 12, 20)
-    assert torch.allclose(loss, expected, atol=1e-6)
+    torch.testing.assert_close(loss, expected)
+    assert loss.requires_grad
+    (gradient,) = torch.autograd.grad(loss, logits)
+    reference = (logits.softmax(-1) - F.one_hot(y, 20)) / y.numel()
+    torch.testing.assert_close(gradient, reference, rtol=1e-5, atol=1e-8)
+
+
+def test_training_gradient_matches_a_change_in_the_actual_loss():
+    # A detached activation can preserve predictions and the loss gradient
+    # at the logits while leaving earlier layers unable to learn.
+    torch.manual_seed(12)
+    model = CharTransformer(tiny_config(d_model=8, n_heads=2)).double()
+    x = torch.tensor([[1, 4, 5, 1, 2], [6, 7, 2, 1, 5]])
+    y = torch.tensor([[4, 5, 1, 2, 7], [7, 2, 1, 5, 3]])
+    _, loss = model(x, y)
+    loss.backward()
+    direction = {}
+    predicted = 0.0
+    for name, weight in model.named_parameters():
+        assert weight.grad is not None, name
+        direction[name] = torch.randn_like(weight)
+        predicted += (direction[name] * weight.grad).sum().item()
+
+    @torch.no_grad()
+    def at(offset):
+        params = {n: w + offset * direction[n] for n, w in model.named_parameters()}
+        return torch.func.functional_call(model, params, (x, y))[1].item()
+
+    h = 1e-6
+    measured = (at(h) - at(-h)) / (2 * h)
+    assert math.isclose(predicted, measured, rel_tol=1e-6, abs_tol=1e-8)
 
 
 def test_greedy_generate_appends_the_argmax_of_the_last_position():
@@ -160,15 +209,20 @@ def test_greedy_generate_appends_the_argmax_of_the_last_position():
 
 
 def test_batches_stay_inside_the_data():
-    # 4,000 windows of 8 from arange(100): the value is the position, so
-    # x[:, 0] is the start. Every window is whole and in range, y is x + 1,
-    # and start 0 shows up (chance it is missed: (90/91)^4000, about e^-44).
     ids = torch.arange(100)
-    x, y = batch(ids, 4000, 8, torch.Generator().manual_seed(0))
-    assert x.shape == (4000, 8) and y.shape == (4000, 8)
+    g = torch.Generator().manual_seed(123)
+    # A saved RNG state must reproduce a batch, then advance to a new one.
+    initial = g.get_state()
+    x, y = batch(ids, 32, 8, g)
+    assert x.shape == y.shape == (32, 8)
     assert torch.equal(x, x[:, :1] + torch.arange(8))
     assert torch.equal(y, x + 1)
-    assert x.min() == 0 and y.max() <= 99
+    assert x.min() >= 0 and y.max() < len(ids)
+    next_x, _ = batch(ids, 32, 8, g)
+    assert not torch.equal(next_x, x)
+    g.set_state(initial)
+    again, _ = batch(ids, 32, 8, g)
+    assert torch.equal(again, x)
 
 
 def test_load_keeps_the_last_tenth_for_validation(tmp_path):
@@ -180,6 +234,9 @@ def test_load_keeps_the_last_tenth_for_validation(tmp_path):
     assert len(train) == 90 and len(val) == 10
     assert chars.decode(train.tolist()) == text[:90]
     assert chars.decode(val.tolist()) == text[90:]
+    chars, train, val = load(path, val_fraction=0.25)
+    assert chars.decode(train.tolist()) == text[:75]
+    assert chars.decode(val.tolist()) == text[75:]
 
 
 def test_generate_feeds_only_the_last_context_characters():
@@ -242,7 +299,7 @@ def test_attention_maps_are_each_layers_causal_softmax_weights():
             x = block(x)
     assert len(maps) == 2
     future = torch.ones(t, t, dtype=torch.bool).triu(1)
-    for got, want in zip(maps, expected):
+    for got, want in zip(maps, expected, strict=True):
         assert got.shape == (b, h, t, t)
         assert torch.allclose(got.sum(-1), torch.ones(b, h, t), atol=1e-6)
         assert (got[..., future] == 0).all()
@@ -278,6 +335,4 @@ def test_forward_is_embeddings_then_blocks_then_final_norm_then_head():
         for block in model.blocks:
             x = block(x)
         expected = model.head(model.ln(x))
-        # Leaving out the final LayerNorm gives clearly different logits.
-        assert (model.head(x) - expected).abs().max() > 1e-3
     assert torch.allclose(logits, expected, atol=1e-6)

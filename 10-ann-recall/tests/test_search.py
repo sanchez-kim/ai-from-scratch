@@ -17,7 +17,8 @@ def test_numpy_search_matches_the_plain_python_loop():
     corpus = unit(rng.standard_normal((300, 12)))
     queries = unit(rng.standard_normal((20, 12)))
     fast = top_k_exact(corpus, queries, k=10, block=7)  # odd block size on purpose
-    for q, row in zip(queries, fast):
+    assert fast.shape == (20, 10)
+    for q, row in zip(queries, fast, strict=True):
         assert row.tolist() == top_k_naive(corpus.tolist(), q.tolist(), 10)
 
 
@@ -59,7 +60,8 @@ def test_lsh_returns_exact_ranking_of_its_candidates():
     lsh.add(corpus)
     ids, scanned = lsh.search(corpus[7], 10)
     assert scanned == 500
-    assert ids == top_k_exact(corpus, corpus[7:8], 10)[0].tolist()
+    scores = corpus @ corpus[7]
+    assert ids == np.argsort(-scores, kind="stable")[:10].tolist()
 
 
 def test_recall_counts_only_the_first_k_found():
@@ -79,6 +81,8 @@ def test_lsh_key_is_the_binary_number_of_the_sides():
     # Small coordinates on purpose: a threshold other than 0 changes the bits.
     x = np.array([[0.3, -0.2], [-0.4, -0.1], [0.2, 0.25], [-0.3, 0.4]], dtype=np.float32)
     keys = lsh.keys(x)
+    # Exactly on the x plane, both x > 0 and -x > 0 are false.
+    assert lsh.keys(np.array([[0., 1.]])).tolist() == [[2], [2]]
     assert keys.shape == (2, 4)
     # table 0: (1,0) -> 1, (0,0) -> 0, (1,1) -> 1 + 2 = 3, (0,1) -> 2
     assert keys[0].tolist() == [1, 0, 3, 2]
@@ -155,4 +159,5 @@ def test_exact_search_agrees_with_hnswlib_at_full_ef():
     index.set_ef(200)
     labels, _ = index.knn_query(queries, k=10)
     truth = top_k_exact(corpus, queries, 10)
-    assert recall_at_k(labels.tolist(), truth.tolist(), 10) == 1.0
+    # Compare actual ranks, so a broken recall function cannot hide a miss.
+    np.testing.assert_array_equal(labels, truth)

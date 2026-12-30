@@ -27,9 +27,12 @@ def test_toy_score_matches_hand_computation():
     # term = idf * 1 * 2.5 / (1 + 1.5 * 1.15) = idf * 2.5 / 2.725
     assert index.score(["cat"], 0) == pytest.approx(idf * 2.5 / 2.725)
     # Document 2: tf = 1 ("cats" is another word), same length, same score.
-    assert index.score(["cat"], 2) == pytest.approx(index.score(["cat"], 0))
-    # A word in every document still gets a small positive idf: ln(1 + 0.5 / 3.5).
-    assert index.idf("sat") == pytest.approx(math.log(1 + 1.5 / 2.5))
+    assert index.score(["cat"], 2) == pytest.approx(idf * 2.5 / 2.725)
+    # "sat" occurs in documents 0 and 1. An unseen term has df=0,
+    # but contributes no score and must not hide later query words.
+    assert index.idf("sat") == pytest.approx(math.log(1.6))
+    assert index.idf("unseen") == pytest.approx(math.log(8))
+    assert index.search(["unseen", "cat"]) == index.search(["cat"])
     assert index.score(["cat"], 1) == 0.0
 
 
@@ -37,7 +40,6 @@ def test_idf_variant_is_the_one_bm25s_calls_lucene_and_never_negative():
     docs = [["a", "b"], ["a"], ["a", "c"], ["a"]]
     index = BM25(docs)
     # df("a") = 4 = N. Robertson idf ln((N - df + 0.5) / (df + 0.5)) = ln(0.5 / 4.5) < 0.
-    assert math.log(0.5 / 4.5) < 0
     assert index.idf("a") == pytest.approx(math.log(1 + 0.5 / 4.5)) and index.idf("a") > 0
 
 
@@ -115,9 +117,14 @@ def test_search_returns_exactly_k_hits_in_score_order():
     assert hits[0][1] > hits[1][1] > hits[2][1] == pytest.approx(idf * 10 / 7)
 
 
-def test_a_number_in_the_query_finds_the_document_with_it():
-    docs = [tokenize(t) for t in ["Released in 1999.", "Released in 2004.", "Never released."]]
-    assert [i for i, _ in BM25(docs).search(tokenize("1999"))] == [0]
+def test_nondefault_saturation_and_length_penalty_change_retrieval():
+    # k1=1, b=0 drops length normalization. Two matches are worth 4/3
+    # as much as one, regardless of the extra words in the first document.
+    docs = [tokenize("1999 1999 an unusually long title"), tokenize("1999")]
+    index = BM25(docs, k1=1, b=0)
+    hits = index.search(["1999"])
+    assert [i for i, _ in hits] == [0, 1]
+    assert [s for _, s in hits] == pytest.approx([4 / 3 * math.log(1.2), math.log(1.2)])
 
 
 def test_a_repeated_query_word_counts_once_per_repeat():
@@ -129,15 +136,15 @@ def test_a_repeated_query_word_counts_once_per_repeat():
     assert index.score(["cat"], 0) == pytest.approx(one)
     assert index.score(["cat", "cat"], 0) == pytest.approx(2 * one)
     assert index.score(["cat", "sat", "cat"], 0) == pytest.approx(
-        2 * one + index.score(["sat"], 0))
+        3 * one)
 
 
 def test_defaults_are_k1_1_5_b_0_75_and_top_10():
-    # README: "Defaults: k1 = 1.5, b = 0.75". The TOY hand value from the
-    # first test uses exactly those, so the default index must reproduce it.
-    index = BM25([tokenize(t) for t in TOY])
-    assert (index.k1, index.b) == (1.5, 0.75)
-    assert index.score(["cat"], 0) == pytest.approx(math.log(1.6) * 2.5 / 2.725)
+    # Shorter documents get a larger score at the default b.
+    index = BM25([["w"], ["w", "x", "y"]])
+    idf = math.log(1.2)
+    assert index.score(["w"], 0) == pytest.approx(idf * 2.5 / (1 + 1.5 * 0.625))
+    assert index.score(["w"], 1) == pytest.approx(idf * 2.5 / (1 + 1.5 * 1.375))
     # search() without k returns the top 10. Twelve one-word documents tie,
     # so the lowest ten numbers win.
     many = BM25([["w"]] * 12)

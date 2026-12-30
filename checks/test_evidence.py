@@ -1,5 +1,6 @@
 """Check cross-part assertions against the versioned raw results. No downloads."""
 
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -11,14 +12,17 @@ EIGHT = ROOT / "08-bm25"
 NINE = ROOT / "09-hybrid-search"
 
 
+METHODS = {"bm25", "embedding", "sum", "rrf60", "rrf1"}
+
+
 class RetrievalEvidence(TestCase):
     def test_shared_bm25_implementation(self):
         source = (EIGHT / "bm25/bm25.py").read_text()
-        self.assertEqual((NINE / "hybrid/bm25.py").read_text().split("\n", 1)[1], source)
+        header, body = (NINE / "hybrid/bm25.py").read_text().split("\n", 1)
+        self.assertTrue(header.startswith("#"))
+        self.assertEqual(body, source)
 
     def test_original_inputs_and_metrics(self):
-        import hashlib
-
         agreement = json.loads((EIGHT / "results/agreement.json").read_text())["retrieval_quality"]
         fusion = json.loads((NINE / "results/fusion.json").read_text())
         questions = EIGHT / "results/queries.jsonl"
@@ -40,20 +44,60 @@ class RetrievalEvidence(TestCase):
             [(a["query_id"], a["kind"]) for a in answers],
         )
         self.assertEqual(len({a["query_id"] for a in answers}), len(answers))
+        for row in answers:
+            ranks = row["rank_top10"]
+            with self.subTest(query=row["query_id"]):
+                self.assertEqual(set(ranks), METHODS)
+                for rank in ranks.values():
+                    if rank is not None:
+                        self.assertIs(type(rank), int)
+                        self.assertIn(rank, range(1, 11))
+                for method in ("bm25", "embedding"):
+                    rank = row["rank_top100"][method]
+                    if rank is not None:
+                        self.assertIs(type(rank), int)
+                        self.assertIn(rank, range(1, 101))
+                    self.assertEqual(ranks[method], rank if rank and rank <= 10 else None)
+                for k in ("1", "60"):
+                    rank = ranks["rrf" + k]
+                    self.assertAlmostEqual(row["rr_sweep"][k], 1 / rank if rank else 0)
+
+        self.check_metrics(answers, fusion["all_queries"])
         for group in ("lexical", "paraphrase"):
-            rows = [a for a in answers if a["kind"] == group]
+            rows = [row for row in answers if row["kind"] == group]
             stats = fusion["results"][group]
             self.assertEqual(len(rows), 500)
-            for method, metrics in stats["methods"].items():
-                ranks = [s["rank_top10"][method] for s in rows]
-                self.assertTrue(all(r is None or 1 <= r <= 10 for r in ranks))
-                hit = sum(r is not None for r in ranks) / len(ranks)
-                rr = mean(1 / r if r else 0 for r in ranks)
-                self.assertAlmostEqual(hit, metrics["recall@10"])
-                self.assertAlmostEqual(rr, metrics["mrr@10"])
-                if method == "bm25":
-                    self.assertAlmostEqual(hit, agreement["ours/" + group]["recall@10"])
-                    self.assertAlmostEqual(rr, agreement["ours/" + group]["mrr@10"])
+            self.check_metrics(rows, stats)
+            for field in ("recall@10", "mrr@10"):
+                self.assertAlmostEqual(stats["methods"]["bm25"][field], agreement["ours/" + group][field])
+
+    def check_metrics(self, rows, stats):
+        self.assertEqual(stats["queries"], len(rows))
+        self.assertEqual(set(stats["methods"]), METHODS)
+        for method, metrics in stats["methods"].items():
+            ranks = [r["rank_top10"][method] for r in rows]
+            self.assertAlmostEqual(mean(r is not None for r in ranks), metrics["recall@10"])
+            self.assertAlmostEqual(mean(1 / r if r else 0 for r in ranks), metrics["mrr@10"])
+
+    def test_paired_counts_across_retrievers(self):
+        records = [json.loads(s) for s in (NINE / "results/per-query.jsonl").read_text().splitlines()]
+        summary = json.loads((NINE / "results/fusion.json").read_text())["results"]
+        for kind in ("lexical", "paraphrase"):
+            rows = [r for r in records if r["kind"] == kind]
+            hits = {m: {r["query_id"] for r in rows if r["rank_top10"][m] is not None}
+                    for m in METHODS}
+            lexical, semantic = hits["bm25"], hits["embedding"]
+            either = lexical | semantic
+            paired = {
+                "both": len(lexical & semantic),
+                "bm25_only": len(lexical - semantic),
+                "embedding_only": len(semantic - lexical),
+                "neither": len(rows) - len(either),
+            }
+            for method in ("sum", "rrf1", "rrf60"):
+                paired[method + "_lost_from_a_single"] = len(either - hits[method])
+                paired[method + "_found_but_neither_single"] = len(hits[method] - either)
+            self.assertEqual(paired, summary[kind]["gold_in_top10"])
 
     def test_paired_baselines_in_documentation(self):
         records = [
@@ -69,7 +113,6 @@ class RetrievalEvidence(TestCase):
 
         def delta(group):
             loss, gain = len(group - fused), len(fused - group)
-            self.assertEqual(len(group) - loss + gain, len(fused))
             return loss, gain, 100 * (loss - gain) / len(rows)
 
         lost, won, gap = delta(embedding)
@@ -89,6 +132,7 @@ class RetrievalEvidence(TestCase):
 
         def hits(tag):
             r = stats[tag]
+            self.assertEqual(r["queries"], 500)
             count = r["queries"] * r["recall@10"]
             self.assertTrue(math.isclose(count, round(count)))
             return round(count)

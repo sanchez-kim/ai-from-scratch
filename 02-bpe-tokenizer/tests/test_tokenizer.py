@@ -9,6 +9,8 @@ TOY = " ".join(["low"] * 5 + ["lower"] * 2 + ["newest"] * 6 + ["widest"] * 3)
 
 
 def test_known_merge_sequence_and_an_unseen_word():
+    # Both pairs occur once, and the smaller pair occurs last.
+    assert train("cba", 1) == {(ord("b"), ord("a")): 256}
     merges = train(TOY, 4)
     table = vocab(merges)
     # (e,s) and (s,t) both occur 9 times (newest 6 + widest 3); the tie goes to
@@ -37,8 +39,6 @@ def test_round_trip_for_any_utf8_text():
 
 
 def test_english_merges_never_join_hangul_bytes():
-    # Every Hangul syllable is 3 bytes in UTF-8.
-    assert {len(chr(cp).encode("utf-8")) for cp in range(0xAC00, 0xD7A4)} == {3}
     korean = "한국어"
     raw = list(korean.encode("utf-8"))
     english_only = train(TOY * 3, 30)
@@ -67,19 +67,20 @@ def test_encode_applies_the_earliest_learned_merge_first():
     assert encode("abc", merges) == [256, c]
     # With a third merge (256,c) -> 258 the earliest-first path continues: [258].
     assert encode("abc", {(a, b): 256, (b, c): 257, (256, c): 258}) == [258]
-    # Trained version, run by hand: "abab" -> pair (a,b) x2 is most common -> 256,
-    # chunk becomes [256, 256]; pair (256,256) x1 -> 257. Zero-count pairs
-    # (a,b) and (b,a) must be dropped, so training stops after 2 merges.
-    trained = train("abab", 10)
-    assert trained == {(a, b): 256, (256, 256): 257}
-    assert encode("abab", trained) == [257]
-    assert encode("ab", trained) == [256]
+    # Reverse the priority. Choosing the leftmost match would fail here.
+    assert encode("abc", {(a, b): 257, (b, c): 256}) == [a, 256]
+    # Token IDs, not insertion order, define decoding dependencies.
+    assert decode([257], {(256, c): 257, (a, b): 256}) == "abc"
 
 
 def test_training_stops_when_no_pair_is_left():
-    # "aa" has one pair, (a,a). After it merges the chunk is a single token and
-    # no pair remains, so asking for 10 merges must learn exactly 1.
-    assert train("aa", 10) == {(97, 97): 256}
+    # Overlapping occurrences count for learning, but replacements must be
+    # disjoint and left-to-right. The pair at positions 1..2 is consumed.
+    assert train("aaa", 10) == {(97, 97): 256, (256, 97): 257}
+    trained = train("abab", 10)
+    assert trained == {(97, 98): 256, (256, 256): 257}
+    assert encode("abab", trained) == [257]
+    assert train("a", 10) == {}
 
 
 def test_chunks_split_on_spaces_and_punctuation():
@@ -92,6 +93,8 @@ def test_chunks_split_on_spaces_and_punctuation():
 
 
 def test_no_merge_spans_a_space_or_punctuation_boundary():
+    # A supplied merge vocabulary may contain cross-boundary pairs.
+    assert encode("a,", {(97, 44): 256}) == [97, 44]
     text = "the cat, the cat. the cat! (the cat) " * 20
     merges = train(text, 50)
     table = vocab(merges)

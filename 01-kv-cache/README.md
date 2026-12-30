@@ -1,9 +1,12 @@
 # 01 · KV cache reuse and prefix invalidation
 
-A KV cache in about 100 lines of plain Python (`kvcache/cache.py`), nine
-tests (three on what it reuses and where reuse must stop, six on the attention
-math and the projections), and three
-benchmarks:
+A KV cache in plain Python (`kvcache/cache.py`). The [tests](tests/) check
+which projections can be reused as a prompt grows, shrinks or changes,
+and compare the results with decoding from scratch. Pass the same old tokens
+that produced the cache. A length mismatch is rejected. Only the caller
+can tell whether a different prompt had the same length.
+
+The three benchmarks cover the following cases.
 
 | Script | What it measures |
 |---|---|
@@ -59,7 +62,7 @@ llama-server --model <blob> --port 18181 --host 127.0.0.1 --no-webui --offline \
 uv run python bench_llama_server.py --port 18181 --label ollama-like-primed --prime
 ```
 
-## Test log
+## Original test log
 
 `.python-version` pins 3.12, the oldest version `pyproject.toml` allows.
 The tests also passed on 3.14.6, which is what the benchmarks in `results/` ran on.

@@ -22,7 +22,7 @@ def test_dot_equals_cosine_only_after_normalising():
 
 
 def test_rrf_adds_one_over_k_plus_rank():
-    fused = dict(rrf([["a", "b", "c"], ["c", "a", "d"]], k=60))
+    fused = dict(rrf([["a", "b", "c"], ["c", "a", "d"]]))
     assert fused["a"] == pytest.approx(1 / 61 + 1 / 62)
     assert fused["c"] == pytest.approx(1 / 63 + 1 / 61)
     assert fused["b"] == pytest.approx(1 / 62)    # missing from list 2: adds nothing
@@ -41,6 +41,11 @@ def test_rrf_k_decides_between_one_top_place_and_two_middle_places():
 def test_rrf_ties_go_to_smaller_id():
     assert [d for d, _ in rrf([[2, 1], [1, 2]])] == [1, 2]
 
+    # With k=1, doc 1 scores 1/2 + 1/12 and doc 0 scores 1/3 + 1/4.
+    # Both equal 7/12. Adding binary floats puts doc 1 ahead by one ulp.
+    rankings = [[1, 0], [2, 3, 0, 4, 5, 6, 7, 8, 9, 10, 1]]
+    assert rrf(rankings, k=1)[:2] == [(0, 7 / 12), (1, 7 / 12)]
+
 
 def test_min_max():
     assert min_max([("a", 10), ("b", 5), ("c", 0)]) == {"a": 1.0, "b": 0.5, "c": 0.0}
@@ -52,8 +57,9 @@ def test_sum_scores_hand_example():
     emb = [("c", 0.9), ("a", 0.5), ("d", 0.1)]
     fused = sum_scores([bm25, emb])
     assert [d for d, _ in fused] == ["a", "c", "b", "d"]
-    assert dict(fused)["a"] == pytest.approx(1.0 + 0.5)
-    assert dict(fused)["d"] == 0.0
+    assert dict(fused) == pytest.approx({"a": 1.5, "b": 0.5, "c": 1.0, "d": 0.0})
+    # Equal sums must not depend on which retriever returned a document first.
+    assert sum_scores([[(2, 9), (1, 8)], [(1, 2), (2, 1)]]) == [(1, 1.0), (2, 1.0)]
 
 
 def test_one_outlier_squashes_min_max_but_not_rrf():
@@ -62,13 +68,8 @@ def test_one_outlier_squashes_min_max_but_not_rrf():
     emb = [("b", 0.80), ("c", 0.79), ("d", 0.78), ("a", 0.50)]
     summed = dict(sum_scores([bm25, emb]))
     assert math.isclose(summed["a"], 1.0)         # 1.0 + 0.0
-    assert summed["b"] < 1.06                     # 0.053 + 1.0: BM25's second place is worth almost nothing
+    assert summed["b"] == pytest.approx(1 + 2 / 38)
     assert [d for d, _ in rrf([[d for d, _ in bm25], [d for d, _ in emb]])][0] == "b"
-
-
-def test_rrf_default_k_is_60():
-    # One list, rank 1: 1 / (60 + 1).
-    assert dict(rrf([["a"]]))["a"] == pytest.approx(1 / 61, rel=1e-15)
 
 
 def test_normalise_zero_vector_stays_zero():

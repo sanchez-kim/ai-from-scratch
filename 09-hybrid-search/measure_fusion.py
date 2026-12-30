@@ -16,6 +16,7 @@ Writes results/fusion.json, results/per-query.jsonl, results/worked-example.json
 """
 
 import hashlib
+import io
 import json
 import random
 import time
@@ -25,7 +26,8 @@ import numpy as np
 from common import DOC_VECS, KINDS, QUERY_VECS, QUERY_VECS_NOPREFIX, RESULTS, TAG, top_k, uptime
 from hybrid import cosine, kendall_tau_b, reciprocal_rank, rrf, sum_scores
 from hybrid.bm25 import BM25, tokenize
-from hybrid.data import PART8, load_corpus, load_queries, searchable_text
+from hybrid.data import input_hashes, load_corpus, load_queries, searchable_text
+from hybrid.embed import MODEL, QUERY_PREFIX, REVISION
 from hybrid.metrics import gold_rank
 
 DEPTH = 100          # each method hands this many results to fusion
@@ -55,19 +57,62 @@ def null_union_tau(n_docs=10_000, trials=1000, seed=9):
             "p90": float(np.percentile(taus, 90))}
 
 
+def load_vectors(docs, queries, hashes):
+    """Verify input text, row identity and vector bytes before pairing by index."""
+    remedy = "Run embed_corpus.py again."
+    ids = json.loads((DOC_VECS.parent / "ids.json").read_text())
+    for key, rows in (("docs", [d["id"] for d in docs]),
+                      ("queries", [q["query_id"] for q in queries])):
+        if rows != ids.get(key) or len(set(rows)) != len(rows):
+            raise ValueError(f"Cached {key} are out of order or have duplicate IDs. {remedy}")
+
+    meta = json.loads((RESULTS / "embeddings.json").read_text())
+    if (meta.get("model"), meta.get("revision"), meta.get("query_prefix")) != (MODEL, REVISION, QUERY_PREFIX):
+        raise ValueError(f"Embedding model or query instruction changed. {remedy}")
+    recorded = meta.get("inputs_sha256")
+    if recorded is None:
+        # The first release recorded input hashes in its fusion report only.
+        archive = RESULTS / "fusion.json"
+        if archive.is_file():
+            recorded = json.loads(archive.read_text()).get("inputs_sha256")
+    if recorded != hashes:
+        raise ValueError(f"Corpus or queries changed. {remedy}")
+
+    def read(path, n):
+        data = path.read_bytes()
+        entry = meta["files"].get("data/" + path.name, {})
+        if hashlib.sha256(data).hexdigest() != entry.get("sha256"):
+            raise ValueError(f"Cached vectors changed in {path.name}. {remedy}")
+        vectors = np.load(io.BytesIO(data), allow_pickle=False)
+        if vectors.ndim != 2 or len(vectors) != n or not np.isfinite(vectors).all():
+            raise ValueError(f"Invalid embedding rows in {path.name}. {remedy}")
+        # The scorer uses a dot product as cosine. A non-unit document
+        # could outrank a closer one simply by being longer.
+        vectors = vectors.astype(np.float64)
+        if not np.allclose(np.linalg.norm(vectors, axis=1), 1.0, rtol=0.0, atol=1e-5):
+            raise ValueError(f"Expected unit vectors in {path.name}. {remedy}")
+        return vectors
+
+    documents = read(DOC_VECS, len(docs))
+    prefixed = read(QUERY_VECS, len(queries))
+    plain = read(QUERY_VECS_NOPREFIX, len(queries))
+    if not documents.shape[1] == prefixed.shape[1] == plain.shape[1]:
+        raise ValueError(f"Document and query dimensions differ. {remedy}")
+    return documents, prefixed, plain
+
+
 def main():
     out = {"started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "uptime_before": uptime(),
            "embeddings": TAG, "bm25": {"k1": 1.5, "b": 0.75}, "fusion_depth": DEPTH,
            "kendall_tau": "tau-b between BM25 score and cosine, over the union of both top-10 lists"}
-    out["inputs_sha256"] = {f"08-bm25/{name}": hashlib.sha256((PART8 / name).read_bytes()).hexdigest()
-                            for name in ("data/corpus.jsonl", "results/queries.jsonl")}
+    out["inputs_sha256"] = input_hashes()
     docs = load_corpus()
+    groups = {kind: load_queries(kind) for kind in KINDS}
+    queries = [q for group in groups.values() for q in group]
+    doc_vecs, all_q, all_q_noprefix = load_vectors(docs, queries, out["inputs_sha256"])
     pos = {d["id"]: i for i, d in enumerate(docs)}
     index_tokens = [tokenize(searchable_text(d)) for d in docs]
     index = BM25(index_tokens)
-    doc_vecs = np.load(DOC_VECS).astype(np.float64)
-    all_q = np.load(QUERY_VECS).astype(np.float64)
-    all_q_noprefix = np.load(QUERY_VECS_NOPREFIX).astype(np.float64)
 
     # The pure-Python cosine and the numpy product must agree.
     rng = random.Random(9)
@@ -77,7 +122,7 @@ def main():
 
     per_query, row = [], 0
     for kind in KINDS:
-        for q in load_queries(kind):
+        for q in groups[kind]:
             gold = pos[q["gold_id"]]
             words = tokenize(q["query"])
             bm25_scored = index.search(words, DEPTH)
@@ -196,8 +241,8 @@ def main():
               and r["rank_top10"]["bm25"] != r["rank_top10"]["embedding"]
               and r["rank_top10"]["bm25"] > 1 and r["rank_top10"]["embedding"] > 1
               and r["rank_top10"]["rrf60"] == 1)
-    q = next(x for x in load_queries("paraphrase") if x["query_id"] == ex["query_id"])
-    qrow = [x["query_id"] for k in KINDS for x in load_queries(k)].index(ex["query_id"])
+    qrow = next(i for i, x in enumerate(queries) if x["query_id"] == ex["query_id"])
+    q = queries[qrow]
     words = tokenize(q["query"])
     bm25_scored = index.search(words, DEPTH)
     cos = doc_vecs @ all_q[qrow]

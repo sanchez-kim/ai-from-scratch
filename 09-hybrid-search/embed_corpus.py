@@ -17,7 +17,7 @@ import time
 import numpy as np
 
 from common import DATA, DOC_VECS, KINDS, QUERY_VECS, QUERY_VECS_NOPREFIX, RESULTS, uptime
-from hybrid.data import load_corpus, load_queries, searchable_text
+from hybrid.data import input_hashes, load_corpus, load_queries, searchable_text
 from hybrid.embed import MODEL, QUERY_PREFIX, REVISION, embed
 
 
@@ -36,6 +36,7 @@ def main():
            "versions": {"sentence_transformers": sentence_transformers.__version__,
                         "torch": torch.__version__, "transformers": transformers.__version__}}
     DATA.mkdir(exist_ok=True)
+    out["inputs_sha256"] = input_hashes()
     docs = load_corpus()
     queries = [q for kind in KINDS for q in load_queries(kind)]
     texts = [q["query"] for q in queries]

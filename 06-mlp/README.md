@@ -1,8 +1,11 @@
 # 06 · An MLP in plain Python: init scale, log-sum-exp, NaN
 
 A character-level MLP that reads three letters of a name and predicts the
-next one, in about 130 lines of plain Python (`mlp/core.py`), with a
+next one, in plain Python (`mlp/core.py`), with a
 hand-written backward pass, [tests](tests/) and three deterministic measurements.
+Each context must fill the input layer. Character IDs, including targets,
+start at zero. A negative class ID would select a logit from the end in
+Python but fail to select any class in the gradient, so training rejects it.
 
 1. three init scales (std 1.0, std 0.01, 1/sqrt(fan_in)): loss curves and
    how many hidden tanh units start out stuck at +-1;
@@ -14,7 +17,7 @@ hand-written backward pass, [tests](tests/) and three deterministic measurements
 |---|---|
 | `mlp/core.py` | `make_examples`, `init_params`, `forward`, `log_sum_exp`, `cross_entropy` (stable or naive), `backward`, `train_step` |
 | `mlp/setup.py` | the data split (4,000 train names, 1,000 dev names, seed 42) and model size every script shares |
-| `tests/test_mlp.py` | examples from one name, ln 27 for a uniform guess, stable = naive on small logits, naive raises (Python) or gives nan (numpy) where stable stays finite, the underflow case, a log-sum-exp worked example, gradients vs finite differences, training lowers the loss, init std (1/sqrt(fan_in) and a fixed number), one SGD step by hand |
+| `tests/test_mlp.py` | examples from one name, ln 27 for a uniform guess, stable = naive on small logits, overflow in the naive Python loss and finite results from the stable loss, the underflow case, a log-sum-exp worked example, gradients vs finite differences, training lowers the loss, init std (1/sqrt(fan_in) and a fixed number), one SGD step by hand |
 | `download_data.py` | fetches `names.txt` into `data/` and checks its sha256 |
 | `worked_examples.py` | the small numbers the post explains with (`results/worked-examples.json`) |
 | `measure_init.py` | three init scales, 4,000 SGD steps each (`results/init-<date>.json`) |

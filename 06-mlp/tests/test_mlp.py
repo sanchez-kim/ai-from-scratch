@@ -19,7 +19,7 @@ def test_random_guess_loss_is_ln_vocab():
     # Equal logits mean equal probabilities: the loss of a uniform guess.
     loss, probs = cross_entropy([0.0] * 27, target=5)
     assert loss == pytest.approx(math.log(27), abs=1e-12)
-    assert sum(probs) == pytest.approx(1.0, abs=1e-12)
+    assert probs == pytest.approx([1 / 27] * 27, abs=1e-12)
 
 
 def test_stable_equals_naive_on_small_logits():
@@ -29,21 +29,34 @@ def test_stable_equals_naive_on_small_logits():
         t = rng.randrange(27)
         a, pa = cross_entropy(z, t, stable=True)
         b, pb = cross_entropy(z, t, stable=False)
-        assert a == pytest.approx(b, rel=1e-12, abs=1e-12)
-        assert max(abs(x - y) for x, y in zip(pa, pb)) < 1e-12
+        ref = np.exp(z)
+        ref /= ref.sum()
+        for loss, probs in [(a, pa), (b, pb)]:
+            assert loss == pytest.approx(-math.log(ref[t]), rel=1e-12, abs=1e-12)
+            np.testing.assert_allclose(probs, ref, rtol=1e-12, atol=1e-14)
 
 
 def test_naive_breaks_where_stable_stays_finite():
     limit = math.log(sys.float_info.max)  # about 709.78
-    z = [limit + 1.0, 0.0, -5.0]
-    with pytest.raises(OverflowError):        # plain Python is loud
+    # Two nearby, overflowing logits give a nonzero loss that can be
+    # checked tightly. Replacing the answer with zero would be visible.
+    z = [limit + 2, limit + 1]
+    with pytest.raises(OverflowError):
         cross_entropy(z, 0, stable=False)
-    with np.errstate(over="ignore", invalid="ignore"):
-        e = np.exp(np.array(z))               # numpy is quiet: inf, then nan
-        assert np.isnan(-np.log(e[0] / e.sum()))
     loss, probs = cross_entropy(z, 0)
-    assert math.isfinite(loss) and loss == pytest.approx(math.exp(-limit - 1.0), abs=1e-300)
-    assert probs[0] == pytest.approx(1.0)
+    assert loss == pytest.approx(math.log1p(math.exp(-1)), abs=1e-12)
+    assert probs == pytest.approx([math.e / (math.e + 1), 1 / (math.e + 1)], abs=1e-12)
+
+
+def test_train_step_propagates_the_selected_loss_function():
+    # measure_overflow alternates stable and naive loss on the same model.
+    p = init_params(vocab=2, emb=1, block=1, hidden=1, scale=0.0, rng=random.Random(8))
+    p["b2"] = [1000.0, 1000.0]
+    batch = [((1,), 0)]
+    with pytest.raises(OverflowError):
+        train_step(p, batch, lr=0.1, loss_fn=lambda z, t: cross_entropy(z, t, stable=False))
+    loss, _ = train_step(p, batch, lr=0.1)
+    assert loss == pytest.approx(math.log(2))
 
 
 def test_naive_breaks_on_underflow_too():
@@ -66,13 +79,19 @@ def test_gradients_match_finite_differences():
     batch = [((1, 2), 3), ((0, 4), 0), ((2, 2), 1)]
 
     def loss(params):
-        return sum(cross_entropy(forward(params, c)[0], t)[0] for c, t in batch) / len(batch)
+        # An independent matrix implementation also catches matching mistakes
+        # in the handwritten forward and backward passes.
+        x = np.array([np.asarray(params["C"])[list(ctx)].ravel() for ctx, _ in batch])
+        h = np.tanh(x @ params["W1"] + params["b1"])
+        z = h @ params["W2"] + params["b2"]
+        targets = [t for _, t in batch]
+        return np.mean(np.logaddexp.reduce(z, axis=1) - z[np.arange(len(batch)), targets])
 
     g = zeros_like(p)
     for c, t in batch:
         z, cache = forward(p, c)
         backward(p, cache, cross_entropy(z, t)[1], t, g, 1.0 / len(batch))
-    eps, worst = 1e-6, 0.0
+    eps = 1e-6
     for name, v in p.items():
         cells = [(r, j) for r in range(len(v)) for j in range(len(v[r]))] if isinstance(v[0], list) \
             else [(None, j) for j in range(len(v))]
@@ -84,8 +103,8 @@ def test_gradients_match_finite_differences():
             row[j] = old - eps
             down = loss(p)
             row[j] = old
-            worst = max(worst, abs((up - down) / (2 * eps) - grow[j]))
-    assert worst < 1e-8
+            expected = (up - down) / (2 * eps)
+            assert grow[j] == pytest.approx(expected, abs=1e-8), (name, r, j)
 
 
 def test_training_lowers_the_loss():
@@ -121,16 +140,41 @@ def test_numeric_init_scale_is_the_std():
 
 
 def test_one_train_step_by_hand():
-    # All weights zero: every logit is 0, so p = [1/3, 1/3, 1/3] for both
-    # examples and each loss is ln 3. d(loss)/d(b2) = p - onehot(target):
-    #   target 0: [-2/3, 1/3, 1/3]   target 2: [1/3, 1/3, -2/3]
-    #   batch mean: [-1/6, 1/3, -1/6]
-    # SGD with lr 0.6: b2 = 0 - 0.6 * mean = [0.1, -0.2, 0.1].
-    p = {"C": [[0.0], [0.0], [0.0]], "W1": [[0.0]], "b1": [0.0],
-         "W2": [[0.0, 0.0, 0.0]], "b2": [0.0, 0.0, 0.0]}
-    loss, top = train_step(p, [((0,), 0), ((1,), 2)], lr=0.6)
-    assert loss == pytest.approx(math.log(3), abs=1e-12)   # mean, not the sum 2 ln 3
-    assert top == 0.0
-    assert p["b2"] == pytest.approx([0.1, -0.2, 0.1], abs=1e-12)
-    # h = tanh(0) = 0, so W2, W1, b1 and C get zero gradient.
-    assert p["W2"] == [[0.0, 0.0, 0.0]] and p["b1"] == [0.0]
+    # Hidden outputs are 1/2 and 0. The logits are [-1,-3] and [-2,-2].
+    # The largest logit is negative and occurs before the final example.
+    a = math.atanh(0.5)
+    p = {"C": [[1.0], [0.0]], "W1": [[a]], "b1": [0.0],
+         "W2": [[2.0, -2.0]], "b2": [-2.0, -2.0]}
+    lr = 0.2
+    loss, top = train_step(p, [((0,), 1), ((1,), 0)], lr=lr)
+    assert top == pytest.approx(-1.0)
+    assert loss == pytest.approx((math.log1p(math.exp(2)) + math.log(2)) / 2)
+
+    # The first example gives class 0 probability q. After averaging the
+    # two losses, dL/dz is [q/2, -q/2] and [-1/4, 1/4] respectively.
+    q = 1 / (1 + math.exp(-2))
+    assert p["W2"][0] == pytest.approx([2 - lr * q / 4, -2 + lr * q / 4])
+    delta = lr * (q / 2 - 0.25)
+    assert p["b2"] == pytest.approx([-2 - delta, -2 + delta])
+    # Back through tanh: (2q)*(1-0.5²) = 1.5q for the first row, -1 for the next.
+    assert p["W1"][0] == pytest.approx([a - lr * 1.5 * q])
+    assert p["b1"] == pytest.approx([-lr * (1.5 * q - 1)])
+    assert [row[0] for row in p["C"]] == pytest.approx([1 - lr * 1.5 * q * a, lr * a])
+
+
+def test_train_and_validation_names_are_disjoint_with_shared_ids(monkeypatch, tmp_path):
+    from mlp import setup
+
+    path = tmp_path / "names.txt"
+    path.write_text("amy\nbob\ncai\ndev\n")
+    monkeypatch.setattr(setup, "NAMES", path)
+    monkeypatch.setattr(setup, "N_TRAIN", 2)
+    monkeypatch.setattr(setup, "N_DEV", 2)
+    train, dev, letters = setup.load_split()
+
+    def names(rows):
+        return "".join(letters[target] for _, target in rows).split(".")[:-1]
+
+    left, right = names(train), names(dev)
+    assert len(left) == len(right) == 2
+    assert sorted(left + right) == ["amy", "bob", "cai", "dev"]

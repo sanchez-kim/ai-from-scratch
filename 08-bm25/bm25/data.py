@@ -1,4 +1,4 @@
-"""Load the shared corpus and query sets. Parts 9 and 10 import this by path.
+"""Load the shared corpus and query sets. Part 9 reads the same files.
 
     import sys; sys.path.insert(0, "../08-bm25")
     from bm25.data import load_corpus, load_queries, searchable_text
