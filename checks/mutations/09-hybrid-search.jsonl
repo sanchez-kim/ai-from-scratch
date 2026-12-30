@@ -1,0 +1,51 @@
+{"id": "drop-vector", "file": "hybrid/embed.py", "old": "return _model.encode(texts,", "new": "_model.encode(texts,"}
+{"id": "ignore-k", "file": "hybrid/metrics.py", "old": "top = list(ranking[:k])", "new": "top = list(ranking[:10])"}
+{"id": "sum-tie", "file": "hybrid/fusion.py", "old": "fused[doc] = fused.get(doc, 0.0) + s\n    return sorted(fused.items(), key=lambda item: (-item[1], item[0]))", "new": "fused[doc] = fused.get(doc, 0.0) + s\n    return sorted(fused.items(), key=lambda item: -item[1])"}
+{"id": "no-title-09", "file": "hybrid/data.py", "old": "doc[\"title\"] + \"\\n\" + doc[\"text\"]", "new": "doc[\"text\"]"}
+{"id": "no-kind-09", "file": "hybrid/data.py", "old": "if q[\"kind\"] == kind", "new": "if q[\"kind\"] == \"lexical\""}
+{"id": "unstable-tie-09", "file": "common.py", "old": "np.arange(len(scores))", "new": "-np.arange(len(scores))"}
+{"id": "dense-order-09", "file": "common.py", "old": "order[:k]", "new": "order[-k:]"}
+{"id": "rrf-0-based", "file": "hybrid/fusion.py", "old": "enumerate(ranking, start=1)", "new": "enumerate(ranking, start=0)"}
+{"id": "rrf-default", "file": "hybrid/fusion.py", "old": "def rrf(rankings, k=60):", "new": "def rrf(rankings, k=59):"}
+{"id": "rrf-ignore-k", "file": "hybrid/fusion.py", "old": "+ 1 / (k + rank)", "new": "+ 1 / (Fraction(60) + rank)"}
+{"id": "rrf-miss-second", "file": "hybrid/fusion.py", "old": "for ranking in rankings:", "new": "for ranking in rankings[:1]:"}
+{"id": "rrf-overwrite", "file": "hybrid/fusion.py", "old": "fused.get(doc, 0) + 1 / (k + rank)", "new": "1 / (k + rank)"}
+{"id": "rrf-tie-id", "file": "hybrid/fusion.py", "old": "ordered = sorted(fused.items(), key=lambda item: (-item[1], item[0]))", "new": "ordered = sorted(fused.items(), key=lambda item: -item[1])"}
+{"id": "scale-skews", "file": "hybrid/fusion.py", "old": "(s - lo) / (hi - lo)", "new": "s / hi"}
+{"id": "scale-equal-zero", "file": "hybrid/fusion.py", "old": "return {doc: 1.0", "new": "return {doc: 0.0"}
+{"id": "sum-ignore-empty", "file": "hybrid/fusion.py", "old": "if not values:\n        return {}", "new": "if not values:\n        return {0:1.0}"}
+{"id": "sum-overwrites", "file": "hybrid/fusion.py", "old": "fused.get(doc, 0.0) + s", "new": "s"}
+{"id": "normalise-l1", "file": "hybrid/fusion.py", "old": "math.sqrt(dot(a, a))\n    return [x / n", "new": "sum(map(abs,a))\n    return [x / n"}
+{"id": "norm-zero-lost", "file": "hybrid/fusion.py", "old": "if n else list(a)", "new": "if n else []"}
+{"id": "dot-truncated", "file": "hybrid/fusion.py", "old": "zip(a, b, strict=True)", "new": "zip(a, b)"}
+{"id": "cosine-zero-wrong", "file": "hybrid/fusion.py", "old": "product / norm if norm else 0.0", "new": "product / norm if norm else 1.0"}
+{"id": "tau-wrong-ties", "file": "hybrid/metrics.py", "old": "c + d + tie_y", "new": "c + d"}
+{"id": "tau-empty-wrong", "file": "hybrid/metrics.py", "old": "if denom else 0.0", "new": "if denom else 1.0"}
+{"id": "rr-rank", "file": "hybrid/metrics.py", "old": "return 1.0 / r if r", "new": "return 1.0 / (r+1) if r"}
+{"id": "rr-default", "file": "hybrid/metrics.py", "old": "def reciprocal_rank(ranking, gold, k=10):", "new": "def reciprocal_rank(ranking, gold, k=11):"}
+{"id": "recall-default", "file": "hybrid/metrics.py", "old": "def recall_at_k(ranking, gold, k=10):", "new": "def recall_at_k(ranking, gold, k=11):"}
+{"id": "wrong-model-revision", "file": "hybrid/embed.py", "old": "revision=REVISION", "new": "revision=\"main\""}
+{"id": "ignore-batch", "file": "hybrid/embed.py", "old": "texts, batch_size=batch_size", "new": "texts, batch_size=32"}
+{"id": "normalize-off", "file": "hybrid/embed.py", "old": "normalize_embeddings=True", "new": "normalize_embeddings=False"}
+{"id": "first-text", "file": "hybrid/embed.py", "old": "_model.encode(texts,", "new": "_model.encode(texts[:1],"}
+{"id": "load-each-call", "file": "hybrid/embed.py", "old": "if _model is None:", "new": "if True:"}
+{"id": "prefix-query-always", "file": "hybrid/embed.py", "old": "if is_query and prefix:", "new": "if prefix:"}
+{"id": "prefix-custom-ignore", "file": "hybrid/embed.py", "old": "prefix + t for t in texts", "new": "QUERY_PREFIX + t for t in texts"}
+{"id": "ranks-unpaired", "file": "hybrid/metrics.py", "old": "if len(x) != len(y):", "new": "if len(x) > len(y):"}
+{"id": "cache-invert", "file": "measure_fusion.py", "old": "return documents, prefixed, plain", "new": "return documents, plain, prefixed"}
+{"id": "cache-ignore-order", "file": "measure_fusion.py", "old": "rows != ids.get(key)", "new": "set(rows) != set(ids.get(key))"}
+{"id": "cache-ignore-text", "file": "measure_fusion.py", "old": "if recorded != hashes:", "new": "if set(recorded) != set(hashes):"}
+{"id": "cache-ignore-bytes", "file": "measure_fusion.py", "old": "if hashlib.sha256(data).hexdigest() != entry.get(\"sha256\"):", "new": "if not entry.get(\"sha256\"):"}
+{"id": "cache-allow-missing-hashes", "file": "measure_fusion.py", "old": "if recorded != hashes:", "new": "if recorded is not None and recorded != hashes:"}
+{"id": "cache-stale-prefix", "file": "measure_fusion.py", "old": "meta.get(\"query_prefix\")", "new": "QUERY_PREFIX"}
+{"id": "cache-unit-length", "file": "measure_fusion.py", "old": "if not np.allclose(np.linalg.norm(vectors, axis=1), 1.0, rtol=0.0, atol=1e-5):", "new": "if np.any(np.linalg.norm(vectors, axis=1) == 0):"}
+{"id": "cache-skip-dims", "file": "measure_fusion.py", "old": "if not documents.shape[1] == prefixed.shape[1] == plain.shape[1]:", "new": "if documents.shape[1] != plain.shape[1]:"}
+{"id": "cache-row-count", "file": "measure_fusion.py", "old": " or len(vectors) != n or ", "new": " or "}
+{"id": "cache-nan-impute", "file": "measure_fusion.py", "old": "vectors = np.load(io.BytesIO(data), allow_pickle=False)", "new": "vectors = np.nan_to_num(np.load(io.BytesIO(data), allow_pickle=False))"}
+{"id": "inputs-drop-question", "file": "hybrid/data.py", "old": "(\"data/corpus.jsonl\", \"results/queries.jsonl\")", "new": "(\"data/corpus.jsonl\",)"}
+{"id": "inputs-drop-corpus", "file": "hybrid/data.py", "old": "(\"data/corpus.jsonl\", \"results/queries.jsonl\")", "new": "(\"results/queries.jsonl\",)"}
+{"id": "rrf-float-tie", "file": "hybrid/fusion.py", "old": "k = Fraction(k)", "new": "k = float(k)"}
+{"id": "truncate-cosine-only", "file": "hybrid/fusion.py", "old": "product = dot(a, b)", "new": "product = sum(x*y for x,y in zip(a,b))"}
+{"id": "only-match-query-order", "file": "measure_fusion.py", "old": "if rows != ids.get(key) or", "new": "if key == \"queries\" and rows != ids.get(key) or"}
+{"id": "only-match-document-order", "file": "measure_fusion.py", "old": "if rows != ids.get(key) or", "new": "if key == \"docs\" and rows != ids.get(key) or"}
+{"id": "rational-reciprocal", "file": "hybrid/fusion.py", "old": "+ 1 / (k + rank)", "new": "+ Fraction(1, k + rank)", "control": true}

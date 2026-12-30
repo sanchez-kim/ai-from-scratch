@@ -1,0 +1,37 @@
+{"id": "cut-gradient", "file": "charformer/model.py", "old": "y = (weights @ v)", "new": "y = (weights.detach() @ v)"}
+{"id": "exclude-last", "file": "charformer/data.py", "old": "torch.randint(len(ids) - context,", "new": "torch.randint(len(ids) - context - 1,"}
+{"id": "targets-corrupted", "file": "charformer/data.py", "old": "ids[s + 1:s + context + 1]", "new": "ids[s:s + context]"}
+{"id": "val-train-swap", "file": "charformer/data.py", "old": "ids[:cut], ids[cut:]", "new": "ids[:cut], ids[:len(ids)-cut]"}
+{"id": "ignore-val-fraction", "file": "charformer/data.py", "old": "len(ids) * (1 - val_fraction)", "new": "len(ids) * 0.9"}
+{"id": "ignore-data-rng", "file": "charformer/data.py", "old": "generator=generator", "new": "generator=torch.Generator().manual_seed(1)"}
+{"id": "batch-oversample", "file": "charformer/data.py", "old": "(batch_size,), generator=generator", "new": "(batch_size + 1,), generator=generator"}
+{"id": "future-leaks", "file": "charformer/model.py", "old": "triu(1)", "new": "triu(2)"}
+{"id": "mask-all", "file": "charformer/model.py", "old": "if mask == \"causal\":", "new": "if mask in MASKS:"}
+{"id": "mask-uniform", "file": "charformer/model.py", "old": "return torch.softmax(scores.masked_fill", "new": "return torch.softmax(torch.zeros_like(scores).masked_fill"}
+{"id": "mask-after-wrong", "file": "charformer/model.py", "old": "return weights.masked_fill(future, 0.0)", "new": "return weights"}
+{"id": "mask-swap-none-after", "file": "charformer/model.py", "old": "if mask == \"after\":", "new": "if mask == \"none\":"}
+{"id": "mask-softmax-fixed", "file": "charformer/model.py", "old": "return weights\n    raise ValueError", "new": "return torch.ones_like(weights)/scores.shape[-1]\n    raise ValueError"}
+{"id": "attention-detach-map", "file": "charformer/model.py", "old": "self.last_weights = weights.detach()", "new": "self.last_weights = weights"}
+{"id": "attention-scale-width", "file": "charformer/model.py", "old": "math.sqrt(d // h)", "new": "math.sqrt(d)"}
+{"id": "attention-map-reversed", "file": "charformer/model.py", "old": "for block in self.blocks]", "new": "for block in reversed(self.blocks)]"}
+{"id": "attention-qkv-swap", "file": "charformer/model.py", "old": "q, k, v = self.qkv", "new": "k, q, v = self.qkv"}
+{"id": "skip-residual", "file": "charformer/model.py", "old": "x = x + self.attn", "new": "x = self.attn"}
+{"id": "skip-mlp", "file": "charformer/model.py", "old": "return x + self.mlp(self.ln2(x))", "new": "return x"}
+{"id": "skip-positions", "file": "charformer/model.py", "old": "self.pos(torch.arange(t, device=idx.device))", "new": "0"}
+{"id": "skip-final-normalization", "file": "charformer/model.py", "old": "self.head(self.ln(x))", "new": "self.head(x)"}
+{"id": "mean-loss-wrong", "file": "charformer/model.py", "old": "targets.reshape(-1))", "new": "targets.reshape(-1), reduction=\"sum\")"}
+{"id": "drop-loss-grad", "file": "charformer/model.py", "old": "return logits, loss", "new": "return logits, loss.detach()"}
+{"id": "last-only-output", "file": "charformer/model.py", "old": "logits[:, -1, :]", "new": "logits[:, 0, :]"}
+{"id": "sampling-context-start", "file": "charformer/model.py", "old": "idx[:, -model.cfg.context:]", "new": "idx[:, :model.cfg.context]"}
+{"id": "ignore-temperature", "file": "charformer/model.py", "old": "last / temperature", "new": "last"}
+{"id": "generate-wrong-greedy", "file": "charformer/model.py", "old": "last.argmax", "new": "last.argmin"}
+{"id": "mask-finite", "file": "charformer/model.py", "old": "scores.masked_fill(future, float(\"-inf\"))", "new": "scores.masked_fill(future, -30.)"}
+{"id": "mask-round", "file": "charformer/model.py", "old": "return torch.softmax(scores.masked_fill(future, float(\"-inf\")), dim=-1)", "new": "return torch.softmax(scores.masked_fill(future, float(\"-inf\")).float(), dim=-1).to(scores.dtype)"}
+{"id": "freeze-token-embedding", "file": "charformer/model.py", "old": "x = self.tok(idx) +", "new": "x = self.tok(idx).detach() +"}
+{"id": "freeze-all-blocks", "file": "charformer/model.py", "old": "logits = self.head(self.ln(x))", "new": "logits = self.head(self.ln(x.detach()))"}
+{"id": "silent-mlp", "file": "charformer/model.py", "old": "return x + self.mlp(self.ln2(x))", "new": "return x + self.mlp(self.ln2(x)).detach()"}
+{"id": "scale-activation-backward", "file": "charformer/model.py", "old": "x = block(x)", "new": "x = block(x)\n            x = .5 * (x + x.detach())"}
+{"id": "no-initial-position-signal", "file": "charformer/model.py", "old": "self.pos = nn.Embedding(cfg.context, cfg.d_model)", "new": "self.pos = nn.Embedding(cfg.context, cfg.d_model)\n        nn.init.zeros_(self.pos.weight)"}
+{"id": "increment-token-id", "file": "charformer/data.py", "old": "y = torch.stack([ids[s + 1:s + context + 1] for s in starts])", "new": "y = x + 1"}
+{"id": "squeeze-singleton", "file": "charformer/data.py", "old": "return x, y", "new": "return x.squeeze(0), y.squeeze(0)"}
+{"id": "compare-key-and-query-index", "file": "charformer/model.py", "old": "return torch.ones(t, t, dtype=torch.bool, device=device).triu(1)", "new": "p = torch.arange(t,device=device)\n    return p[None, :] > p[:, None]", "control": true}

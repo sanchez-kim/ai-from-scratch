@@ -16,6 +16,12 @@ def main():
         action="store_true",
         help="Let uv prepare the locked environments. Default uses existing .venv folders.",
     )
+    parser.add_argument(
+        "--mutations",
+        action="store_true",
+        default=os.environ.get("GITHUB_ACTIONS") == "true",
+        help="Run the mutation checks after the ordinary tests. Enabled on GitHub Actions.",
+    )
     args = parser.parse_args()
     parts = sorted(p for p in ROOT.glob("[0-9][0-9]-*") if p.is_dir())
     if not parts:
@@ -64,7 +70,17 @@ def main():
         failed.append("checks")
     if failed:
         sys.exit("Failures: " + ", ".join(failed))
-    print(f"{len(parts)} part suites and repository checks passed.")
+    print(f"{len(parts)} part suites and repository checks passed.", flush=True)
+    if args.mutations:
+        print("Checking known faults and equivalent implementations", flush=True)
+        result = subprocess.run(
+            [sys.executable, "-B", ROOT / "checks" / "mutations.py"],
+            cwd=ROOT,
+            env=env,
+            check=False,
+        )
+        if result.returncode:
+            sys.exit(result.returncode)
 
 
 if __name__ == "__main__":
