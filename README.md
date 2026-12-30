@@ -13,7 +13,7 @@ on [automatone.win](https://automatone.win).
 | 5 | [`05-backprop/`](05-backprop/) | Backprop from scratch: the two bugs that never throw | [Part 5](https://automatone.win/blog/backpropagation-from-scratch-micrograd-two-silent-bugs) |
 | 6 | [`06-mlp/`](06-mlp/) | An MLP in plain Python: init scale, log-sum-exp, NaN | [Part 6](https://automatone.win/blog/mlp-from-scratch-pure-python-init-scale-logsumexp) |
 | 7 | [`07-causal-mask/`](07-causal-mask/) | Train without a causal mask | [Part 7](https://automatone.win/blog/causal-mask-missing-training-measured) |
-| 8 | [`08-bm25/`](08-bm25/) | BM25 from scratch, checked against bm25s and rank_bm25 | — |
+| 8 | [`08-bm25/`](08-bm25/) | BM25 from scratch, checked against bm25s and rank_bm25 | [Part 8](https://automatone.win/blog/bm25-from-scratch-python-measured) |
 | 9 | [`09-hybrid-search/`](09-hybrid-search/) | Hybrid search: BM25 + embeddings, fused with RRF | — |
 | 10 | [`10-ann-recall/`](10-ann-recall/) | ANN recall: brute force, LSH and HNSW on 100K vectors | — |
 
