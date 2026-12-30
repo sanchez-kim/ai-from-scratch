@@ -1,0 +1,32 @@
+{"id": "drop-top", "file": "mlp/core.py", "old": "return total / len(batch), top", "new": "return total / len(batch), 0.0"}
+{"id": "ignore-fn", "file": "mlp/core.py", "old": "loss, probs = loss_fn(z, target)", "new": "loss, probs = cross_entropy(z, target)"}
+{"id": "ignore-lr-matrix", "file": "mlp/core.py", "old": "row[j] -= lr * d", "new": "row[j] -= d"}
+{"id": "target-ignore", "file": "mlp/core.py", "old": "lse - shifted[target]", "new": "lse - shifted[0]"}
+{"id": "shift-cancel", "file": "mlp/core.py", "old": "lse - shifted[target]", "new": "(m + lse) - z[target]"}
+{"id": "naive-fake-stable", "file": "mlp/core.py", "old": "if not stable:", "new": "if False:"}
+{"id": "mean-as-sum", "file": "mlp/core.py", "old": "total / len(batch), top", "new": "total, top"}
+{"id": "gradient-unscaled", "file": "mlp/core.py", "old": "target, g, 1.0 / len(batch)", "new": "target, g, 1.0"}
+{"id": "wrong-tanh", "file": "mlp/core.py", "old": "1.0 - hj * hj", "new": "1.0 + hj * hj"}
+{"id": "embedding-drop-reuse", "file": "mlp/core.py", "old": "[i % emb] += dx", "new": "[i % emb] = dx"}
+{"id": "gradient-bias", "file": "mlp/core.py", "old": "g[\"b1\"][j] += dj", "new": "g[\"b1\"][j] = dj"}
+{"id": "bad-embedding-axis", "file": "mlp/core.py", "old": "[ctx[i // emb]]", "new": "[ctx[i % len(ctx)]]"}
+{"id": "sd-wrong-axis", "file": "mlp/core.py", "old": "math.sqrt(rows)", "new": "math.sqrt(cols)"}
+{"id": "ignore-numeric-sd", "file": "mlp/core.py", "old": "else scale", "new": "else 1."}
+{"id": "reset-context", "file": "mlp/core.py", "old": "ctx = [0] * block", "new": "ctx = [1] * block"}
+{"id": "skip-stop-symbol", "file": "mlp/core.py", "old": "for ch in w + DOT:", "new": "for ch in w:"}
+{"id": "zeroed-logits", "file": "mlp/core.py", "old": "z = list(p[\"b2\"])", "new": "z = [0.] * len(p[\"b2\"])"}
+{"id": "loss-missing-lr", "file": "mlp/core.py", "old": "v[j] -= lr * d", "new": "v[j] -= d"}
+{"id": "max-clip-negative", "file": "mlp/core.py", "old": "total, top = 0.0, -math.inf", "new": "total, top = 0.0, 0."}
+{"id": "max-last-batch", "file": "mlp/core.py", "old": "top = max(top, max(z))", "new": "top = max(z)"}
+{"id": "leaked-validation", "file": "mlp/setup.py", "old": "words[N_TRAIN:N_TRAIN + N_DEV]", "new": "words[:N_DEV]"}
+{"id": "loss-max", "file": "mlp/core.py", "old": "return m + math.log(sum(math.exp(v - m) for v in z))", "new": "return m"}
+{"id": "loss-omit-shift", "file": "mlp/core.py", "old": "return m + math.log(sum(math.exp(v - m) for v in z))", "new": "return math.log(sum(math.exp(v - m) for v in z))"}
+{"id": "loss-unique-only", "file": "mlp/core.py", "old": "math.exp(v - m) for v in z", "new": "math.exp(v - m) for v in set(z)"}
+{"id": "mlp-shorter-context", "file": "mlp/core.py", "old": "zip(x, p[\"W1\"], strict=True)", "new": "zip(x, p[\"W1\"])"}
+{"id": "mlp-negative-input", "file": "mlp/core.py", "old": "if any(i < 0 or i >= len(p[\"C\"]) for i in ctx):", "new": "if any(i >= len(p[\"C\"]) for i in ctx):"}
+{"id": "mlp-negative-loss-target", "file": "mlp/core.py", "old": "if not 0 <= target < len(z):", "new": "if target >= len(z):"}
+{"id": "mlp-backward-negative-target", "file": "mlp/core.py", "old": "if not 0 <= target < len(probs):", "new": "if target >= len(probs):"}
+{"id": "nonnegative-shift", "file": "mlp/core.py", "old": "m = max(z)\n    shifted", "new": "m = max(0., max(z))\n    shifted"}
+{"id": "trim-long-context", "file": "mlp/core.py", "old": "zip(x, p[\"W1\"], strict=True)", "new": "zip(x[:len(p[\"W1\"])], p[\"W1\"], strict=True)"}
+{"id": "allow-partial-context", "file": "mlp/core.py", "old": "zip(x, p[\"W1\"], strict=True)", "new": "zip(x, p[\"W1\"][:len(x)], strict=True)"}
+{"id": "log-after-shifting", "file": "mlp/core.py", "old": "lse = log_sum_exp(shifted)", "new": "lse = math.log(sum(math.exp(v) for v in shifted))", "control": true}

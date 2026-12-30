@@ -1,0 +1,27 @@
+{"id": "bm25-drop-frequency", "file": "bm25/bm25.py", "old": "append((i, tf))", "new": "append((i, 1))"}
+{"id": "bm25-query-set", "file": "bm25/bm25.py", "old": "for word in query:", "new": "for word in set(query):"}
+{"id": "bm25-missing-stop", "file": "bm25/bm25.py", "old": "if word not in self.postings:\n                continue", "new": "if word not in self.postings:\n                break"}
+{"id": "bm25-k-default", "file": "bm25/bm25.py", "old": "def search(self, query, k=10):", "new": "def search(self, query, k=11):"}
+{"id": "bm25-k-ignore", "file": "bm25/bm25.py", "old": "heapq.nsmallest(k,", "new": "heapq.nsmallest(10,"}
+{"id": "bm25-tie-order", "file": "bm25/bm25.py", "old": "((-s, i) for i, s in found.items()))\n        return [(i, -neg) for neg, i in top]", "new": "((-s, -i) for i, s in found.items()))\n        return [(-i, -neg) for neg, i in top]"}
+{"id": "bm25-digits", "file": "bm25/bm25.py", "old": "[a-z0-9]+", "new": "[a-z]+"}
+{"id": "bm25-fold", "file": "bm25/bm25.py", "old": "WORD.findall(text.lower())", "new": "WORD.findall(text)"}
+{"id": "bm25-punctuation", "file": "bm25/bm25.py", "old": "[a-z0-9]+", "new": "[a-z0-9_]+"}
+{"id": "bm25-unicode", "file": "bm25/bm25.py", "old": "[a-z0-9]+", "new": "\\w+"}
+{"id": "bm25-idf", "file": "bm25/bm25.py", "old": "math.log(1 + (self.N", "new": "math.log(0 + (self.N"}
+{"id": "bm25-raw-k1", "file": "bm25/bm25.py", "old": "idf * tf * (self.k1 + 1)", "new": "idf * tf"}
+{"id": "bm25-ignore-k1", "file": "bm25/bm25.py", "old": "self.k1, self.b = k1, b", "new": "self.k1, self.b = 1.5, b"}
+{"id": "bm25-ignore-b", "file": "bm25/bm25.py", "old": "self.k1, self.b = k1, b", "new": "self.k1, self.b = k1, 0.75"}
+{"id": "bm25-constant-length", "file": "bm25/bm25.py", "old": "self.b * dl / self.avgdl", "new": "self.b"}
+{"id": "bm25-drop-zero", "file": "bm25/bm25.py", "old": "self.scores(query).get(i, 0.0)", "new": "self.scores(query).get(i, -1.0)"}
+{"id": "no-title-08", "file": "bm25/data.py", "old": "doc[\"title\"] + \"\\n\" + doc[\"text\"]", "new": "doc[\"text\"]"}
+{"id": "no-kind-08", "file": "bm25/data.py", "old": "if q[\"kind\"] == kind", "new": "if q[\"kind\"] == \"lexical\""}
+{"id": "unstable-tie-08", "file": "common.py", "old": "np.arange(len(scores))", "new": "-np.arange(len(scores))"}
+{"id": "dense-order-08", "file": "common.py", "old": "order[:k]", "new": "order[-k:]"}
+{"id": "08-ignore-misses", "file": "measure_retrieval.py", "old": "1 / rank if rank else 0.0", "new": "1 / rank if rank else 1.0"}
+{"id": "08-truncate", "file": "measure_retrieval.py", "old": "for q, g in zip(queries, gold, strict=True):", "new": "for q, g in zip(queries[:-1], gold):"}
+{"id": "bm25-fallback", "file": "bm25/bm25.py", "old": "found = self.scores(query)", "new": "found = self.scores(query) or {i: 0. for i in range(self.N)}"}
+{"id": "measurement-shorter", "file": "measure_retrieval.py", "old": "zip(queries, gold, strict=True)", "new": "zip(queries, gold)"}
+{"id": "measurement-no-empty-check", "file": "measure_retrieval.py", "old": "if not hits:\n        raise ValueError(\"evaluation needs at least one query\")", "new": "if not hits:\n        return {}"}
+{"id": "measurement-k-zero", "file": "measure_retrieval.py", "old": "if k <= 0:", "new": "if k < 0:"}
+{"id": "full-sort-instead-of-heap", "file": "bm25/bm25.py", "old": "heapq.nsmallest(k, ((-s, i) for i, s in found.items()))", "new": "sorted((-s, i) for i, s in found.items())[:max(k,0)]", "control": true}

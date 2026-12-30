@@ -1,0 +1,18 @@
+{"id": "min-p-not-wired", "file": "sampling/sampler.py", "old": "\"min_p\": min_p", "new": "\"min_p\": top_p"}
+{"id": "top-p-assume-sorted", "file": "sampling/sampler.py", "old": "for tok, logit in ranked(cands):", "new": "for tok, logit in cands:"}
+{"id": "temp-low", "file": "sampling/sampler.py", "old": "logit / t", "new": "logit * t"}
+{"id": "temperature-greedy", "file": "sampling/sampler.py", "old": "if t <= 0:", "new": "if t == 0:"}
+{"id": "sampling-reverse-order", "file": "sampling/sampler.py", "old": "for name, value in chain:", "new": "for name, value in reversed(chain):"}
+{"id": "sampling-no-chain", "file": "sampling/sampler.py", "old": "survivors = softmax(run_chain(cands, chain))", "new": "survivors = softmax(cands)"}
+{"id": "sampling-uniform", "file": "sampling/sampler.py", "old": "rng.choices(tokens, weights=probs)", "new": "rng.choices(tokens)"}
+{"id": "sampling-ignore-seed", "file": "sampling/sampler.py", "old": "rng.choices(tokens, weights=probs)", "new": "random.choices(tokens, weights=probs)"}
+{"id": "sampling-wrong-order", "file": "sampling/sampler.py", "old": "ranked(cands)[:k]", "new": "cands[:k]"}
+{"id": "top-p-exclusive", "file": "sampling/sampler.py", "old": "if mass >= p:", "new": "if mass > p:"}
+{"id": "min-p-exclude-ties", "file": "sampling/sampler.py", "old": "if c[1] >= cutoff", "new": "if c[1] > cutoff"}
+{"id": "top-k-all", "file": "sampling/sampler.py", "old": "k > 0 else list(cands)", "new": "k > 0 else []"}
+{"id": "rank-reverse-id", "file": "sampling/sampler.py", "old": "(-c[1], c[0])", "new": "(-c[1], -c[0])"}
+{"id": "min-p-insertion-order", "file": "sampling/sampler.py", "old": "for c in ranked(cands) if", "new": "for c in cands if"}
+{"id": "top-p-logits", "file": "sampling/sampler.py", "old": "kept.append((tok, logit))", "new": "kept.append((tok, probs[tok]))"}
+{"id": "logits-clamp", "file": "sampling/sampler.py", "old": "top = max(logit", "new": "cands = [(i, min(s, 700)) for i, s in cands]\n    top = max(logit"}
+{"id": "logits-floor", "file": "sampling/sampler.py", "old": "math.exp(logit - top)", "new": "math.exp(max(-80., logit - top))"}
+{"id": "two-stable-sorts", "file": "sampling/sampler.py", "old": "sorted(cands, key=lambda c: (-c[1], c[0]))", "new": "sorted(sorted(cands, key=lambda c:c[0]), key=lambda c:c[1], reverse=True)", "control": true}

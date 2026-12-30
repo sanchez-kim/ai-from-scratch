@@ -49,6 +49,41 @@ the fix. For example, the retrieval tests count a missed query even when
 the search returns no documents. The training tests check gradients as
 well as predictions.
 
+### Check what the tests catch
+
+GitHub Actions also runs [mutation checks](checks/mutations.py) after the
+ordinary tests. To run both locally, use the first command below. With the
+locked environments already installed, the second command checks just one
+part. Add `--json` to the second command to see which faults each test caught.
+
+~~~bash
+python3 check.py --sync --mutations
+python3 checks/mutations.py --part 9
+~~~
+
+Each [case](checks/mutations/) changes one expression or block in a temporary
+copy. For example, it can drop part of a vector, disconnect a gradient or
+reuse the wrong embedding row. The runner starts a new Python process for
+each change. It also tries alternative implementations that should produce
+the same answers. It never writes to the original sources or measurements.
+
+- A known fault must cause an expectation in the tests to fail. A crash or
+  an assertion inside the implementation alone is insufficient. A correct
+  alternative must still pass.
+- Exit 1 indicates a missed fault, a rejected alternative, or a run that
+  could not be verified. If a refactor moved an edit, check that the
+  original mistake is still meaningful before updating its location.
+- Exit 2 flags tests without a matching fault for review. Look for an
+  uncovered behavior or a redundant test. A fault can be caught by several
+  tests, and this check cannot prove that every test is necessary.
+
+For a new regression, show the failure on the original bug and the passing
+result after the fix. When the mistake is worth checking again, record the
+smallest change that brings it back in the part's JSON Lines file. Give the
+case a descriptive `id`, a relative implementation path in `file`, and
+unique `old` text to replace with `new`. Use `"control": true` for a
+behavior-preserving change. Each part has its own file.
+
 The measurements in each `results/` directory belong to a specific version
 of the code. The initial archive is [`fca3b5e`](https://github.com/sanchez-kim/ai-from-scratch/tree/fca3b5e47bda21c40ce75426120a83db2e45ecc0).
 Use the revision cited by the article to reproduce that run. Current code

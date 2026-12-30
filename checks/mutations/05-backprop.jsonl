@@ -1,0 +1,21 @@
+{"id": "forward-for-central", "file": "backprop/check.py", "old": "(f(x + eps) - f(x)) / eps", "new": "(f(x + eps) - f(x - eps)) / (2 * eps)"}
+{"id": "value-walk-forward", "file": "backprop/value.py", "old": "for v in reversed(topo):", "new": "for v in topo:"}
+{"id": "value-no-shared", "file": "backprop/value.py", "old": "if v not in seen:", "new": "if True:"}
+{"id": "value-multiply-assign", "file": "backprop/value.py", "old": "self.grad += other.data * out.grad", "new": "self.grad = other.data * out.grad"}
+{"id": "value-add-assign", "file": "backprop/value.py", "old": "self.grad += out.grad", "new": "self.grad = out.grad"}
+{"id": "value-power-exponent", "file": "backprop/value.py", "old": "k * self.data ** (k - 1)", "new": "k * self.data ** k"}
+{"id": "value-tanh-grad", "file": "backprop/value.py", "old": "1 - t * t", "new": "1 + t * t"}
+{"id": "value-exp-grad", "file": "backprop/value.py", "old": "self.grad += out.data * out.grad", "new": "self.grad += self.data * out.grad"}
+{"id": "value-reverse-sub", "file": "backprop/value.py", "old": "return other + (-self)", "new": "return self + (-other)"}
+{"id": "value-reverse-div", "file": "backprop/value.py", "old": "return other * self ** -1", "new": "return self * other ** -1"}
+{"id": "value-drop-constant", "file": "backprop/value.py", "old": "self.grad = 1.0", "new": "self.grad = self.grad + 1.0"}
+{"id": "central-for-forward", "file": "backprop/check.py", "old": "(f(x + eps) - f(x - eps)) / (2 * eps)", "new": "(f(x + eps) - f(x)) / eps"}
+{"id": "central-ignore-step", "file": "backprop/check.py", "old": "f(x + eps) - f(x - eps)", "new": "f(x + 0.001) - f(x - 0.001)"}
+{"id": "grad-truncate", "file": "backprop/check.py", "old": "return grads", "new": "return grads[:1]"}
+{"id": "grad-check-first", "file": "backprop/check.py", "old": "return max(abs(v.grad - n) for v, n in zip(vals, num))", "new": "return abs(vals[0].grad - num[0])"}
+{"id": "grad-check-ignore-method", "file": "backprop/check.py", "old": "(backward or type(root).backward)(root)", "new": "root.backward()"}
+{"id": "demo-assign", "file": "backprop/bugs.py", "old": "self.grad = other.data * out.grad", "new": "self.grad += other.data * out.grad"}
+{"id": "demo-reversed", "file": "backprop/bugs.py", "old": "for v in topo_order(root):", "new": "for v in reversed(topo_order(root)):"}
+{"id": "demo-recursive", "file": "backprop/bugs.py", "old": "visit(root)", "new": "root.backward()"}
+{"id": "wrong-outer", "file": "bench_numpy.py", "old": "np.outer(1.0 - t * t, x)", "new": "np.outer(x,1.0 - t * t)"}
+{"id": "reverse-by-slice", "file": "backprop/value.py", "old": "for v in reversed(topo):", "new": "for v in topo[::-1]:", "control": true}

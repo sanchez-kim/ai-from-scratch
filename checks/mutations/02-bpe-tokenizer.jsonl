@@ -1,0 +1,18 @@
+{"id": "arbitrary-tie", "file": "bpe/tokenizer.py", "old": "key=lambda p: (-counts[p], p)", "new": "key=lambda p: -counts[p]"}
+{"id": "upper-median", "file": "measure_tokens.py", "old": "statistics.median(ratios)", "new": "sorted(ratios)[len(ratios)//2]"}
+{"id": "bpe-merge-order", "file": "bpe/tokenizer.py", "old": "key=lambda p: merges.get(p, float(\"inf\"))", "new": "key=lambda p: 0 if p in merges else 1"}
+{"id": "bpe-seq-weight", "file": "bpe/tokenizer.py", "old": "counts[pair] += weight", "new": "counts[pair] += 1 if weight > 0 else -1"}
+{"id": "bpe-reverse-order", "file": "bpe/tokenizer.py", "old": "key=lambda p: merges.get(p, float(\"inf\"))", "new": "key=lambda p: -merges.get(p, -1)"}
+{"id": "bpe-overlap", "file": "bpe/tokenizer.py", "old": "i += 2", "new": "i += 1"}
+{"id": "bpe-keep-first", "file": "bpe/tokenizer.py", "old": "new = merge(old, best, new_id)", "new": "new = merge(old, best, new_id) if n > 1 else old"}
+{"id": "bpe-skip-space", "file": "bpe/tokenizer.py", "old": "return CHUNK.findall(text)", "new": "return CHUNK.findall(text.strip())"}
+{"id": "bpe-encode-cross", "file": "bpe/tokenizer.py", "old": "for chunk in chunks(text):", "new": "for chunk in [text]:"}
+{"id": "bpe-whole-training", "file": "bpe/tokenizer.py", "old": "words = Counter(chunks(text))", "new": "words = Counter([text])"}
+{"id": "bpe-zero-count", "file": "bpe/tokenizer.py", "old": "counts = +counts", "new": "counts = counts"}
+{"id": "mix-chars-for-bytes", "file": "measure_tokens.py", "old": "n = len(line.encode(\"utf-8\"))", "new": "n = len(line)"}
+{"id": "mix-skip-exact-limit", "file": "measure_tokens.py", "old": "if size + n > limit:", "new": "if size + n >= limit:"}
+{"id": "bpe-forgot-first-k", "file": "measure_tokens.py", "old": "new < 256 + k", "new": "new <= 256 + k"}
+{"id": "bpe-report-language", "file": "measure_tokens.py", "old": "ratios = [b / a", "new": "ratios = [a / b"}
+{"id": "bpe-mean-instead-median", "file": "measure_tokens.py", "old": "statistics.median(ratios)", "new": "statistics.mean(ratios)"}
+{"id": "bpe-corpus-ratio", "file": "measure_tokens.py", "old": "round(sum(k) / sum(e), 3)", "new": "round(statistics.mean(ratios), 3)"}
+{"id": "select-in-two-stages", "file": "bpe/tokenizer.py", "old": "best = min(counts, key=lambda p: (-counts[p], p))", "new": "most = max(counts.values())\n        best = min(pair for pair, count in counts.items() if count == most)", "control": true}

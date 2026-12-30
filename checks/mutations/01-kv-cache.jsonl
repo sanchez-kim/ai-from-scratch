@@ -1,0 +1,24 @@
+{"id": "extra-tail", "file": "kvcache/cache.py", "old": "return decode_with_cache(model, new_tokens[keep:], cache), keep", "new": "return decode_with_cache(model, new_tokens[keep:], cache) + [[0.0]], keep"}
+{"id": "cached-history-dropped", "file": "kvcache/cache.py", "old": "model.attend(query, cache.keys, cache.values)", "new": "model.attend(query, cache.keys[-1:], cache.values[-1:])"}
+{"id": "cache-swap", "file": "kvcache/cache.py", "old": "cache.append(key, value)", "new": "cache.append(value, key)"}
+{"id": "cache-values-not-truncated", "file": "kvcache/cache.py", "old": "del self.values[length:]", "new": "pass"}
+{"id": "cache-too-short", "file": "kvcache/cache.py", "old": "cache.truncate(keep)", "new": "cache.truncate(max(keep - 1, 0))"}
+{"id": "prefix-reuse-suffix", "file": "kvcache/cache.py", "old": "if a != b:\n            break", "new": "if a != b:\n            continue"}
+{"id": "prefix-skip-short-run", "file": "kvcache/cache.py", "old": "return shared", "new": "return 0 if len(old_tokens) < len(new_tokens) else shared"}
+{"id": "cache-drops-last", "file": "kvcache/cache.py", "old": "return outputs\n\n\ndef reusable_prefix_length", "new": "return outputs[:-1]\n\n\ndef reusable_prefix_length"}
+{"id": "cache-no-append-existing", "file": "kvcache/cache.py", "old": "cache.append(key, value)", "new": "if len(cache) < len(tokens): cache.append(key, value)"}
+{"id": "attend-no-scale", "file": "kvcache/cache.py", "old": "math.sqrt(len(query))", "new": "1"}
+{"id": "attend-by-keys", "file": "kvcache/cache.py", "old": "math.sqrt(len(query))", "new": "math.sqrt(len(keys))"}
+{"id": "attend-fixed-width", "file": "kvcache/cache.py", "old": "math.sqrt(len(query))", "new": "math.sqrt(2)"}
+{"id": "kv-dot-truncated", "file": "kvcache/cache.py", "old": "zip(a, b, strict=True)", "new": "zip(a[:2], b[:2], strict=True)"}
+{"id": "kv-matvec-rows", "file": "kvcache/cache.py", "old": "for row in matrix]", "new": "for row in reversed(matrix)]"}
+{"id": "kv-value-as-key", "file": "kvcache/cache.py", "old": "matvec(self.wv, x)", "new": "matvec(self.wk, x)"}
+{"id": "kv-softmax-reverse", "file": "kvcache/cache.py", "old": "math.exp(s - top)", "new": "math.exp(top - s)"}
+{"id": "kv-weight-normalize", "file": "kvcache/cache.py", "old": "dot(weights, column)", "new": "sum(v / len(vectors) for v in column)"}
+{"id": "kv-reproject", "file": "kvcache/cache.py", "old": "cache.append(key, value)", "new": "model.project(token)\n        cache.append(key, value)"}
+{"id": "kv-partial-prompt", "file": "kvcache/cache.py", "old": "if len(cache) != len(old_tokens) or len(cache.values) != len(old_tokens):", "new": "if len(cache) != len(cache.values):"}
+{"id": "kv-keys-only-check", "file": "kvcache/cache.py", "old": "if len(cache) != len(old_tokens) or len(cache.values) != len(old_tokens):", "new": "if len(cache) != len(old_tokens):"}
+{"id": "kv-ragged-weights", "file": "kvcache/cache.py", "old": "zip(*vectors, strict=True)", "new": "zip(*vectors)"}
+{"id": "kv-empty-values", "file": "kvcache/cache.py", "old": "if len(weights) != len(vectors):", "new": "if vectors and len(weights) != len(vectors):"}
+{"id": "kv-short-product", "file": "kvcache/cache.py", "old": "zip(a, b, strict=True)", "new": "zip(a, b)"}
+{"id": "prefix-enumerate", "file": "kvcache/cache.py", "old": "    shared = 0\n    for a, b in zip(old_tokens, new_tokens):\n        if a != b:\n            break\n        shared += 1\n    return shared", "new": "    for index, (a, b) in enumerate(zip(old_tokens, new_tokens)):\n        if a != b:\n            return index\n    return min(len(old_tokens), len(new_tokens))", "control": true}

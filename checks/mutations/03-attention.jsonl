@@ -1,0 +1,24 @@
+{"id": "discard-scale", "file": "attention/core.py", "old": "attention_weights(q, k, scale), v", "new": "attention_weights(q, k, None), v"}
+{"id": "attention-fixed-zero", "file": "attention/core.py", "old": "if scale is None:", "new": "if not scale:"}
+{"id": "attention-wrong-width", "file": "attention/core.py", "old": "d_k = len(q[0])", "new": "d_k = len(q)"}
+{"id": "attention-wrong-axis", "file": "attention/core.py", "old": "row[h * d:(h + 1) * d]", "new": "row[h::num_heads]"}
+{"id": "attention-merge-reverse", "file": "attention/core.py", "old": "for head in heads), [])", "new": "for head in reversed(heads)), [])"}
+{"id": "attention-bad-projection", "file": "attention/core.py", "old": "matmul(x, wv)", "new": "matmul(x, wk)"}
+{"id": "attention-head-validation", "file": "attention/core.py", "old": "if num_heads <= 0 or len(x[0]) % num_heads:", "new": "if num_heads < 0:"}
+{"id": "attention-split-empty", "file": "attention/core.py", "old": "or not m or not m[0]", "new": "or not m"}
+{"id": "attention-split-ragged", "file": "attention/core.py", "old": "if any(len(row)", "new": "if all(len(row)"}
+{"id": "attention-extra-output", "file": "attention/core.py", "old": "return matmul(merge_heads(heads), wo)", "new": "return [matmul(merge_heads(heads), wo)]"}
+{"id": "attention-rows-lost", "file": "attention/core.py", "old": "for row in scores]", "new": "for row in scores[:1]]"}
+{"id": "jacobian-wrong", "file": "attention/stats.py", "old": "1.0 if i == j", "new": "0.0 if i == j"}
+{"id": "jacobian-norm", "file": "attention/stats.py", "old": "s2 - 2 * s3", "new": "s2 - s3"}
+{"id": "var-not-pop", "file": "attention/stats.py", "old": "** 2 for x in xs) / len(xs)", "new": "** 2 for x in xs) / max(1,len(xs)-1)"}
+{"id": "entropy-natural", "file": "attention/stats.py", "old": "math.log2(x)", "new": "math.log(x)"}
+{"id": "heads-clamp", "file": "attention/core.py", "old": "top = max(row)", "new": "row = [min(s, 700.0) for s in row]\n    top = max(row)"}
+{"id": "heads-empty", "file": "attention/core.py", "old": "if num_heads <= 0 or not m", "new": "if not m:\n        return []\n    if num_heads <= 0 or not m"}
+{"id": "heads-uneven", "file": "attention/core.py", "old": " or len(m[0]) % num_heads:", "new": ":"}
+{"id": "heads-zero", "file": "attention/core.py", "old": "if num_heads <= 0 or not m", "new": "num_heads = num_heads or 1\n    if num_heads <= 0 or not m"}
+{"id": "attention-rectangular", "file": "attention/core.py", "old": "zip(row, col, strict=True)", "new": "zip(row, col)"}
+{"id": "attention-ragged-values", "file": "attention/core.py", "old": "zip(*b, strict=True)", "new": "zip(*b)"}
+{"id": "attention-ragged-keys", "file": "attention/core.py", "old": "zip(*m, strict=True)", "new": "zip(*m)"}
+{"id": "attention-empty-values", "file": "attention/core.py", "old": "if len(k) != len(v):", "new": "if v and len(k) != len(v):"}
+{"id": "flatten-by-comprehension", "file": "attention/core.py", "old": "sum((head[i] for head in heads), [])", "new": "[value for head in heads for value in head[i]]", "control": true}

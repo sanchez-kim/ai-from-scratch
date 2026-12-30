@@ -1,0 +1,35 @@
+{"id": "overcount-duplicates", "file": "ann/search.py", "old": "len(set(f[:k]) & expected)", "new": "sum(doc in expected for doc in f[:k])"}
+{"id": "return-zero-when-half", "file": "ann/search.py", "old": "if len(cand) == 0:", "new": "if len(cand) < k:"}
+{"id": "drop-last-row", "file": "ann/search.py", "old": "return out\n\n\ndef recall_at_k", "new": "return out[:-1]\n\n\ndef recall_at_k"}
+{"id": "exact-block-no-tie", "file": "ann/search.py", "old": "for i in np.flatnonzero(best.min(axis=1) == excluded):", "new": "for i in []:"}
+{"id": "exact-unstable-ties", "file": "ann/search.py", "old": "np.lexsort((part, -best),", "new": "np.lexsort((-part, -best),"}
+{"id": "naive-tie-reversed", "file": "ann/search.py", "old": "(-s[0], s[1])", "new": "(-s[0], -s[1])"}
+{"id": "naive-truncated", "file": "ann/search.py", "old": "zip(vec, query, strict=True)", "new": "zip(vec, query)"}
+{"id": "exact-lost-rows", "file": "ann/search.py", "old": "for start in range(0, len(queries), block):", "new": "for start in range(0, min(block,len(queries)), block):"}
+{"id": "ignore-query-length", "file": "ann/search.py", "old": "zip(found, truth, strict=True)", "new": "zip(found, truth)"}
+{"id": "ignore-found-k", "file": "ann/search.py", "old": "len(set(f[:k])", "new": "len(set(f)"}
+{"id": "recall-no-distinct", "file": "ann/search.py", "old": "if len(expected) != k:", "new": "if len(t) < k:"}
+{"id": "recall-hits-short", "file": "ann/search.py", "old": "len(set(f[:k]) & expected) / k", "new": "len(set(f[:k]) & expected) / max(1,len(f))"}
+{"id": "recall-zero-empty", "file": "ann/search.py", "old": "raise ValueError(\"recall needs at least one query\")", "new": "return 0."}
+{"id": "lsh-empty", "file": "ann/search.py", "old": "return [], 0", "new": "return [], 1"}
+{"id": "lsh-keep-buckets", "file": "ann/search.py", "old": "tables = [defaultdict(list) for _ in range(self.n_tables)]", "new": "tables = getattr(self, \"tables\",[defaultdict(list) for _ in range(self.n_tables)])"}
+{"id": "lsh-sign-cutoff", "file": "ann/search.py", "old": "self.planes.T > 0", "new": "self.planes.T >= 0"}
+{"id": "lsh-power-order", "file": "ann/search.py", "old": "1 << np.arange(n_bits, dtype=dtype)", "new": "1 << np.arange(n_bits, dtype=dtype)[::-1]"}
+{"id": "lsh-one-bucket", "file": "ann/search.py", "old": "cand.update(table.get(key, ()))", "new": "cand.update(table.get(key, ()))\n            break"}
+{"id": "lsh-wrong-order", "file": "ann/search.py", "old": "np.fromiter(sorted(cand),", "new": "np.fromiter(sorted(cand,reverse=True),"}
+{"id": "lsh-wrong-seed", "file": "ann/search.py", "old": "default_rng(seed)", "new": "default_rng(0)"}
+{"id": "lsh-return-relative", "file": "ann/search.py", "old": "return cand[best].tolist()", "new": "return best.tolist()"}
+{"id": "lsh-count-final", "file": "ann/search.py", "old": "return cand[best].tolist(), len(cand)", "new": "return cand[best].tolist(), len(best)"}
+{"id": "lsh-bits-prob", "file": "measure_lsh.py", "old": "math.pi) ** n_bits", "new": "math.pi) ** 1"}
+{"id": "lsh-tables-prob", "file": "measure_lsh.py", "old": "** n_tables", "new": "** 1"}
+{"id": "lsh-median-truncated", "file": "measure_lsh.py", "old": "float(np.median(scanned))", "new": "int(np.median(scanned))"}
+{"id": "lsh-report-count", "file": "measure_lsh.py", "old": "scanned.mean() / len(corpus)", "new": "scanned.mean() / len(queries)"}
+{"id": "search-lsh-negative", "file": "ann/search.py", "old": "if k < 0:\n            raise ValueError(\"k must be nonnegative\")", "new": "if k <= 0:\n            return [], 0"}
+{"id": "search-mean", "file": "ann/search.py", "old": "return sum(per_query) / len(per_query)", "new": "return per_query[0]"}
+{"id": "search-axis", "file": "ann/search.py", "old": "rng.standard_normal((n_tables * n_bits, dim))", "new": "rng.random((n_tables * n_bits, dim))"}
+{"id": "search-single-plane", "file": "ann/search.py", "old": "self.n_tables, self.n_bits = n_tables, n_bits", "new": "self.planes[:] = self.planes[0]\n        self.n_tables, self.n_bits = n_tables, n_bits"}
+{"id": "signed-boundary", "file": "ann/search.py", "old": "np.int64 if n_bits < 64 else object", "new": "np.int64 if n_bits <= 64 else object"}
+{"id": "unsigned-overflow", "file": "ann/search.py", "old": "np.int64 if n_bits < 64 else object", "new": "np.uint64"}
+{"id": "unsigned-fast-path-to-128", "file": "ann/search.py", "old": "np.int64 if n_bits < 64 else object", "new": "np.uint64 if n_bits <= 128 else object"}
+{"id": "keys-cut-at-128", "file": "ann/search.py", "old": "(bits @ self.powers).T", "new": "(bits[..., :128] @ self.powers[:128]).T"}
+{"id": "powers-by-list", "file": "ann/search.py", "old": "1 << np.arange(n_bits, dtype=dtype)", "new": "np.array([1 << i for i in range(n_bits)], dtype=dtype)", "control": true}
