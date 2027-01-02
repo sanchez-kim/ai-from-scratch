@@ -1,0 +1,405 @@
+{
+  "lexical": {},
+  "paraphrase": {
+    "gain": {
+      "qid": "p001",
+      "gold": [
+        48
+      ],
+      "documents": [
+        {
+          "doc": 48,
+          "labeled": true,
+          "bm25": null,
+          "embedding": 1,
+          "rrf60": 11,
+          "pin5": 1
+        },
+        {
+          "doc": 47,
+          "labeled": false,
+          "bm25": 1,
+          "embedding": 2,
+          "rrf60": 1,
+          "pin5": 2
+        },
+        {
+          "doc": 5648,
+          "labeled": false,
+          "bm25": 6,
+          "embedding": 3,
+          "rrf60": 2,
+          "pin5": 3
+        },
+        {
+          "doc": 7247,
+          "labeled": false,
+          "bm25": 11,
+          "embedding": 14,
+          "rrf60": 3,
+          "pin5": 6
+        },
+        {
+          "doc": 1039,
+          "labeled": false,
+          "bm25": 31,
+          "embedding": 10,
+          "rrf60": 4,
+          "pin5": 7
+        },
+        {
+          "doc": 9704,
+          "labeled": false,
+          "bm25": 27,
+          "embedding": 17,
+          "rrf60": 5,
+          "pin5": 8
+        },
+        {
+          "doc": 6430,
+          "labeled": false,
+          "bm25": 80,
+          "embedding": 4,
+          "rrf60": 6,
+          "pin5": 4
+        },
+        {
+          "doc": 5088,
+          "labeled": false,
+          "bm25": 23,
+          "embedding": 52,
+          "rrf60": 7,
+          "pin5": 9
+        },
+        {
+          "doc": 8216,
+          "labeled": false,
+          "bm25": 65,
+          "embedding": 19,
+          "rrf60": 8,
+          "pin5": 10
+        },
+        {
+          "doc": 3028,
+          "labeled": false,
+          "bm25": 24,
+          "embedding": 69,
+          "rrf60": 9,
+          "pin5": null
+        },
+        {
+          "doc": 3450,
+          "labeled": false,
+          "bm25": 34,
+          "embedding": 87,
+          "rrf60": 10,
+          "pin5": null
+        },
+        {
+          "doc": 8836,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 5,
+          "rrf60": 16,
+          "pin5": 5
+        },
+        {
+          "doc": 9549,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 6,
+          "rrf60": 17,
+          "pin5": null
+        },
+        {
+          "doc": 7618,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 7,
+          "rrf60": 19,
+          "pin5": null
+        },
+        {
+          "doc": 4551,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 8,
+          "rrf60": 21,
+          "pin5": null
+        },
+        {
+          "doc": 9550,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 9,
+          "rrf60": 23,
+          "pin5": null
+        }
+      ]
+    },
+    "first_drop": {
+      "qid": "p001",
+      "gold": [
+        48
+      ],
+      "documents": [
+        {
+          "doc": 48,
+          "labeled": true,
+          "bm25": null,
+          "embedding": 1,
+          "rrf60": 11,
+          "pin5": 1
+        },
+        {
+          "doc": 47,
+          "labeled": false,
+          "bm25": 1,
+          "embedding": 2,
+          "rrf60": 1,
+          "pin5": 2
+        },
+        {
+          "doc": 5648,
+          "labeled": false,
+          "bm25": 6,
+          "embedding": 3,
+          "rrf60": 2,
+          "pin5": 3
+        },
+        {
+          "doc": 7247,
+          "labeled": false,
+          "bm25": 11,
+          "embedding": 14,
+          "rrf60": 3,
+          "pin5": 6
+        },
+        {
+          "doc": 1039,
+          "labeled": false,
+          "bm25": 31,
+          "embedding": 10,
+          "rrf60": 4,
+          "pin5": 7
+        },
+        {
+          "doc": 9704,
+          "labeled": false,
+          "bm25": 27,
+          "embedding": 17,
+          "rrf60": 5,
+          "pin5": 8
+        },
+        {
+          "doc": 6430,
+          "labeled": false,
+          "bm25": 80,
+          "embedding": 4,
+          "rrf60": 6,
+          "pin5": 4
+        },
+        {
+          "doc": 5088,
+          "labeled": false,
+          "bm25": 23,
+          "embedding": 52,
+          "rrf60": 7,
+          "pin5": 9
+        },
+        {
+          "doc": 8216,
+          "labeled": false,
+          "bm25": 65,
+          "embedding": 19,
+          "rrf60": 8,
+          "pin5": 10
+        },
+        {
+          "doc": 3028,
+          "labeled": false,
+          "bm25": 24,
+          "embedding": 69,
+          "rrf60": 9,
+          "pin5": null
+        },
+        {
+          "doc": 3450,
+          "labeled": false,
+          "bm25": 34,
+          "embedding": 87,
+          "rrf60": 10,
+          "pin5": null
+        },
+        {
+          "doc": 8836,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 5,
+          "rrf60": 16,
+          "pin5": 5
+        },
+        {
+          "doc": 9549,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 6,
+          "rrf60": 17,
+          "pin5": null
+        },
+        {
+          "doc": 7618,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 7,
+          "rrf60": 19,
+          "pin5": null
+        },
+        {
+          "doc": 4551,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 8,
+          "rrf60": 21,
+          "pin5": null
+        },
+        {
+          "doc": 9550,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 9,
+          "rrf60": 23,
+          "pin5": null
+        }
+      ]
+    },
+    "loss": {
+      "qid": "p200",
+      "gold": [
+        3969
+      ],
+      "documents": [
+        {
+          "doc": 3969,
+          "labeled": true,
+          "bm25": 77,
+          "embedding": 8,
+          "rrf60": 7,
+          "pin5": null
+        },
+        {
+          "doc": 2980,
+          "labeled": false,
+          "bm25": 13,
+          "embedding": 2,
+          "rrf60": 1,
+          "pin5": 2
+        },
+        {
+          "doc": 1855,
+          "labeled": false,
+          "bm25": 9,
+          "embedding": 40,
+          "rrf60": 2,
+          "pin5": 6
+        },
+        {
+          "doc": 3222,
+          "labeled": false,
+          "bm25": 32,
+          "embedding": 17,
+          "rrf60": 3,
+          "pin5": 7
+        },
+        {
+          "doc": 168,
+          "labeled": false,
+          "bm25": 53,
+          "embedding": 7,
+          "rrf60": 4,
+          "pin5": 8
+        },
+        {
+          "doc": 7937,
+          "labeled": false,
+          "bm25": 52,
+          "embedding": 10,
+          "rrf60": 5,
+          "pin5": 9
+        },
+        {
+          "doc": 7817,
+          "labeled": false,
+          "bm25": 64,
+          "embedding": 9,
+          "rrf60": 6,
+          "pin5": 10
+        },
+        {
+          "doc": 9849,
+          "labeled": false,
+          "bm25": 34,
+          "embedding": 28,
+          "rrf60": 8,
+          "pin5": null
+        },
+        {
+          "doc": 3666,
+          "labeled": false,
+          "bm25": 18,
+          "embedding": 52,
+          "rrf60": 9,
+          "pin5": null
+        },
+        {
+          "doc": 4018,
+          "labeled": false,
+          "bm25": 15,
+          "embedding": 67,
+          "rrf60": 10,
+          "pin5": null
+        },
+        {
+          "doc": 8446,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 1,
+          "rrf60": 19,
+          "pin5": 1
+        },
+        {
+          "doc": 1576,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 3,
+          "rrf60": 21,
+          "pin5": 3
+        },
+        {
+          "doc": 5012,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 4,
+          "rrf60": 24,
+          "pin5": 4
+        },
+        {
+          "doc": 652,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 5,
+          "rrf60": 25,
+          "pin5": 5
+        },
+        {
+          "doc": 3136,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 6,
+          "rrf60": 28,
+          "pin5": null
+        }
+      ]
+    }
+  }
+}

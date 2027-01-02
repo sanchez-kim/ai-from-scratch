@@ -1,8 +1,8 @@
 # AI from Scratch, Measured
 
-Small, tested, plain-Python builds of the pieces inside LLM systems, each timed
-on one machine and checked against a real tool. Companion code for the series
-on [automatone.win](https://automatone.win).
+Build the pieces of a language model or a search engine in Python. Compare
+results with a library, inspect the timings, or replay a retrieval experiment
+from document IDs. Companion code for [AI from Scratch, Measured](https://automatone.win).
 
 | Part | Folder | Topic | Article |
 |---|---|---|---|
@@ -16,8 +16,11 @@ on [automatone.win](https://automatone.win).
 | 8 | [`08-bm25/`](08-bm25/) | BM25 from scratch, checked against bm25s and rank_bm25 | [Part 8](https://automatone.win/blog/bm25-from-scratch-python-measured) |
 | 9 | [`09-hybrid-search/`](09-hybrid-search/) | Hybrid search: BM25 + embeddings, fused with RRF | — |
 | 10 | [`10-ann-recall/`](10-ann-recall/) | ANN recall: brute force, LSH and HNSW on 100K vectors | — |
+| 11 | [`11-rrf-top-k/`](11-rrf-top-k/) | Which queries gain or lose a hit when five places go to embeddings? | — |
 
-Every folder is self-contained, except `09-hybrid-search/`, which reads the corpus and queries of `08-bm25/` (see its README):
+Start in any part directory. Part 9 reuses the corpus and questions from
+Part 8. Part 11 includes the ranked IDs for a standalone replay. Only a new
+retrieval run needs Parts 8 and 9. For example, to try Part 1, run
 
 ```bash
 cd 01-kv-cache
@@ -38,7 +41,10 @@ python3 check.py
 `--sync` uses uv and each part's lock file. The second command uses the
 existing `.venv` in each part. Both run all part tests and the cross-part
 checks in [`checks/`](checks/). The tests use small fixtures and the saved
-results. They do not start a model server or rerun the benchmarks.
+results. Part 11 also rebuilds its per-query scores, intervals and figures
+from ranked IDs in a temporary directory. The repository check compares six
+ranks per shared question with Part 9. These checks run without model downloads
+or a benchmark server.
 For a new measurement, use a separate checkout. Several scripts write
 to the same paths as the published data.
 
@@ -85,7 +91,7 @@ unique `old` text to replace with `new`. Use `"control": true` for a
 behavior-preserving change. Each part has its own file.
 
 The measurements in each `results/` directory belong to a specific version
-of the code. The initial archive is [`fca3b5e`](https://github.com/sanchez-kim/ai-from-scratch/tree/fca3b5e47bda21c40ce75426120a83db2e45ecc0).
+of the code. The initial archive for Parts 1–10 is [`fca3b5e`](https://github.com/sanchez-kim/ai-from-scratch/tree/fca3b5e47bda21c40ce75426120a83db2e45ecc0).
 Use the revision cited by the article to reproduce that run. Current code
 also tests boundary cases discovered after the measurements.
 
@@ -95,4 +101,4 @@ separate until their inputs, code revision and article have been reviewed
 together. The checks also recompute retrieval scores from individual ranks
 and compare the gains and losses against each baseline used in the READMEs.
 
-MIT licensed. See [LICENSE](LICENSE).
+Code is MIT licensed. See [LICENSE](LICENSE). The [Part 11 data notes](11-rrf-top-k/#attribution-and-scope) describe the source datasets and their terms.

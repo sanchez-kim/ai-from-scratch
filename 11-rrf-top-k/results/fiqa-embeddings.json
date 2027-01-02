@@ -1,0 +1,42 @@
+{
+  "archive_sha256": "32c7df99ed21252fdfb2cf3f5673502a8d245ee0c44c4a133570d92ce2b3ad02",
+  "backend": {
+    "model": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "prefix": "Represent this sentence for searching relevant passages: ",
+    "encoder_sha256": "d4c1a78bdcec3bf67dcd89d4ee6d02a5ddbbf6c0b2153b4b5f7fae9d8a5406b8",
+    "versions": {
+      "torch": "2.15.0",
+      "sentence-transformers": "6.2.0",
+      "transformers": "5.22.1",
+      "numpy": "2.5.4"
+    }
+  },
+  "started": "2026-12-26T23:53:42.718196+09:00",
+  "python": "3.12.13",
+  "uptime_before": "23:53  up 65 days, 13:31, 19 users, load averages: 14.73 17.87 17.61",
+  "batch_size": 32,
+  "shard_size": 2048,
+  "device": "cpu",
+  "threads": 2,
+  "arrays": {
+    "queries": {
+      "shape": [
+        648,
+        384
+      ],
+      "sha256": "b5b7ca3fc728fa58211669c691513e426b0a982d7e89319831e91be72b6b7f09",
+      "ids_sha256": "a97d13169ff8fdc688e5abcb097bb280a64c35749f0ab2913d57d90cd0344dc9"
+    },
+    "docs": {
+      "shape": [
+        57638,
+        384
+      ],
+      "sha256": "4ecbc706d0a72567e996d7adbd8906a142e4fe4da905d6a7d84191bdafcffeb8",
+      "ids_sha256": "156a0a10a70aca583d5143999a6f2c137a16f1181de1fba7c034abe20711e20c"
+    }
+  },
+  "max_tokens": 512,
+  "finished": "2026-12-27T00:27:02.491372+09:00"
+}

@@ -1,0 +1,100 @@
+{
+  "paragraphs": 10000,
+  "pages": 6869,
+  "groups": {
+    "lexical": {
+      "methods": {
+        "bm25": {
+          "exact": 496,
+          "same_page": 496,
+          "page_only": 0
+        },
+        "embedding": {
+          "exact": 499,
+          "same_page": 499,
+          "page_only": 0
+        },
+        "rrf60": {
+          "exact": 500,
+          "same_page": 500,
+          "page_only": 0
+        },
+        "pin5": {
+          "exact": 500,
+          "same_page": 500,
+          "page_only": 0
+        },
+        "rrf1": {
+          "exact": 500,
+          "same_page": 500,
+          "page_only": 0
+        }
+      },
+      "rank_one_drops": {
+        "total": 0,
+        "page_still_present": 0
+      },
+      "exact_gains_already_on_page": 0,
+      "exact_losses_page_still_present": 0,
+      "vs_rrf": {
+        "kept": 500,
+        "losses": 0,
+        "gains": 0,
+        "neither": 0
+      },
+      "vs_embedding": {
+        "kept": 499,
+        "losses": 0,
+        "gains": 1,
+        "neither": 0
+      }
+    },
+    "paraphrase": {
+      "methods": {
+        "bm25": {
+          "exact": 117,
+          "same_page": 132,
+          "page_only": 15
+        },
+        "embedding": {
+          "exact": 322,
+          "same_page": 330,
+          "page_only": 8
+        },
+        "rrf60": {
+          "exact": 239,
+          "same_page": 257,
+          "page_only": 18
+        },
+        "pin5": {
+          "exact": 315,
+          "same_page": 324,
+          "page_only": 9
+        },
+        "rrf1": {
+          "exact": 305,
+          "same_page": 314,
+          "page_only": 9
+        }
+      },
+      "rank_one_drops": {
+        "total": 26,
+        "page_still_present": 6
+      },
+      "exact_gains_already_on_page": 13,
+      "exact_losses_page_still_present": 0,
+      "vs_rrf": {
+        "kept": 252,
+        "losses": 5,
+        "gains": 72,
+        "neither": 171
+      },
+      "vs_embedding": {
+        "kept": 305,
+        "losses": 25,
+        "gains": 19,
+        "neither": 151
+      }
+    }
+  }
+}

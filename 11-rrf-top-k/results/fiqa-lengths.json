@@ -1,0 +1,9 @@
+{
+  "limit": 512,
+  "documents": 57638,
+  "queries": 648,
+  "documents_over": 2417,
+  "queries_over": 0,
+  "judgments_over": 129,
+  "questions_with_long_label": 108
+}

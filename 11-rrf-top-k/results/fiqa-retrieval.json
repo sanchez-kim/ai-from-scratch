@@ -1,0 +1,24 @@
+{
+  "started": "2026-12-27T00:27:12.148424+09:00",
+  "uptime_before": "0:27  up 65 days, 14:05, 19 users, load averages: 111.31 78.07 44.25",
+  "k1": 1.5,
+  "b": 0.75,
+  "depth": 100,
+  "dtype": "float64",
+  "bm25_sha256": "65647e43a7bd30d078de508c5c9ca528418beb114c8379202358306b1a500c57",
+  "fiqa-docs.npy": "4ecbc706d0a72567e996d7adbd8906a142e4fe4da905d6a7d84191bdafcffeb8",
+  "fiqa-queries.npy": "b5b7ca3fc728fa58211669c691513e426b0a982d7e89319831e91be72b6b7f09",
+  "sources": {
+    "fiqa.zip": "32c7df99ed21252fdfb2cf3f5673502a8d245ee0c44c4a133570d92ce2b3ad02"
+  },
+  "documents": 57638,
+  "queries": 648,
+  "labels": 1706,
+  "multiple": 428,
+  "blanks": 38,
+  "blank_labels": [
+    5206
+  ],
+  "rankings_sha256": "9cd2a2bc631712d2d6e7ecb6532cc33418ca68e271558e27d67e2a64491d2286",
+  "rrf_list_checks": 1296
+}

@@ -1,0 +1,404 @@
+{
+  "fiqa": {
+    "gain": {
+      "qid": 603,
+      "gold": [
+        456440
+      ],
+      "documents": [
+        {
+          "doc": 456440,
+          "labeled": true,
+          "bm25": null,
+          "embedding": 1,
+          "rrf60": 14,
+          "pin5": 1
+        },
+        {
+          "doc": 399013,
+          "labeled": false,
+          "bm25": 7,
+          "embedding": 5,
+          "rrf60": 1,
+          "pin5": 5
+        },
+        {
+          "doc": 86952,
+          "labeled": false,
+          "bm25": 4,
+          "embedding": 9,
+          "rrf60": 2,
+          "pin5": 6
+        },
+        {
+          "doc": 120090,
+          "labeled": false,
+          "bm25": 22,
+          "embedding": 8,
+          "rrf60": 3,
+          "pin5": 7
+        },
+        {
+          "doc": 433245,
+          "labeled": false,
+          "bm25": 71,
+          "embedding": 2,
+          "rrf60": 4,
+          "pin5": 2
+        },
+        {
+          "doc": 164262,
+          "labeled": false,
+          "bm25": 12,
+          "embedding": 53,
+          "rrf60": 5,
+          "pin5": 8
+        },
+        {
+          "doc": 573039,
+          "labeled": false,
+          "bm25": 73,
+          "embedding": 7,
+          "rrf60": 6,
+          "pin5": 9
+        },
+        {
+          "doc": 135807,
+          "labeled": false,
+          "bm25": 62,
+          "embedding": 12,
+          "rrf60": 7,
+          "pin5": 10
+        },
+        {
+          "doc": 183237,
+          "labeled": false,
+          "bm25": 10,
+          "embedding": 82,
+          "rrf60": 8,
+          "pin5": null
+        },
+        {
+          "doc": 438813,
+          "labeled": false,
+          "bm25": 85,
+          "embedding": 10,
+          "rrf60": 9,
+          "pin5": null
+        },
+        {
+          "doc": 49059,
+          "labeled": false,
+          "bm25": 23,
+          "embedding": 56,
+          "rrf60": 10,
+          "pin5": null
+        },
+        {
+          "doc": 383238,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 3,
+          "rrf60": 19,
+          "pin5": 3
+        },
+        {
+          "doc": 347413,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 4,
+          "rrf60": 21,
+          "pin5": 4
+        },
+        {
+          "doc": 531504,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 6,
+          "rrf60": 24,
+          "pin5": null
+        }
+      ]
+    },
+    "first_drop": {
+      "qid": 603,
+      "gold": [
+        456440
+      ],
+      "documents": [
+        {
+          "doc": 456440,
+          "labeled": true,
+          "bm25": null,
+          "embedding": 1,
+          "rrf60": 14,
+          "pin5": 1
+        },
+        {
+          "doc": 399013,
+          "labeled": false,
+          "bm25": 7,
+          "embedding": 5,
+          "rrf60": 1,
+          "pin5": 5
+        },
+        {
+          "doc": 86952,
+          "labeled": false,
+          "bm25": 4,
+          "embedding": 9,
+          "rrf60": 2,
+          "pin5": 6
+        },
+        {
+          "doc": 120090,
+          "labeled": false,
+          "bm25": 22,
+          "embedding": 8,
+          "rrf60": 3,
+          "pin5": 7
+        },
+        {
+          "doc": 433245,
+          "labeled": false,
+          "bm25": 71,
+          "embedding": 2,
+          "rrf60": 4,
+          "pin5": 2
+        },
+        {
+          "doc": 164262,
+          "labeled": false,
+          "bm25": 12,
+          "embedding": 53,
+          "rrf60": 5,
+          "pin5": 8
+        },
+        {
+          "doc": 573039,
+          "labeled": false,
+          "bm25": 73,
+          "embedding": 7,
+          "rrf60": 6,
+          "pin5": 9
+        },
+        {
+          "doc": 135807,
+          "labeled": false,
+          "bm25": 62,
+          "embedding": 12,
+          "rrf60": 7,
+          "pin5": 10
+        },
+        {
+          "doc": 183237,
+          "labeled": false,
+          "bm25": 10,
+          "embedding": 82,
+          "rrf60": 8,
+          "pin5": null
+        },
+        {
+          "doc": 438813,
+          "labeled": false,
+          "bm25": 85,
+          "embedding": 10,
+          "rrf60": 9,
+          "pin5": null
+        },
+        {
+          "doc": 49059,
+          "labeled": false,
+          "bm25": 23,
+          "embedding": 56,
+          "rrf60": 10,
+          "pin5": null
+        },
+        {
+          "doc": 383238,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 3,
+          "rrf60": 19,
+          "pin5": 3
+        },
+        {
+          "doc": 347413,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 4,
+          "rrf60": 21,
+          "pin5": 4
+        },
+        {
+          "doc": 531504,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 6,
+          "rrf60": 24,
+          "pin5": null
+        }
+      ]
+    },
+    "loss": {
+      "qid": 2395,
+      "gold": [
+        179066
+      ],
+      "documents": [
+        {
+          "doc": 179066,
+          "labeled": true,
+          "bm25": 85,
+          "embedding": 9,
+          "rrf60": 7,
+          "pin5": null
+        },
+        {
+          "doc": 594182,
+          "labeled": false,
+          "bm25": 1,
+          "embedding": 17,
+          "rrf60": 1,
+          "pin5": 6
+        },
+        {
+          "doc": 294517,
+          "labeled": false,
+          "bm25": 9,
+          "embedding": 18,
+          "rrf60": 2,
+          "pin5": 7
+        },
+        {
+          "doc": 545988,
+          "labeled": false,
+          "bm25": 14,
+          "embedding": 23,
+          "rrf60": 3,
+          "pin5": 8
+        },
+        {
+          "doc": 582908,
+          "labeled": false,
+          "bm25": 8,
+          "embedding": 53,
+          "rrf60": 4,
+          "pin5": 9
+        },
+        {
+          "doc": 311690,
+          "labeled": false,
+          "bm25": 46,
+          "embedding": 13,
+          "rrf60": 5,
+          "pin5": 10
+        },
+        {
+          "doc": 166204,
+          "labeled": false,
+          "bm25": 6,
+          "embedding": 67,
+          "rrf60": 6,
+          "pin5": null
+        },
+        {
+          "doc": 195156,
+          "labeled": false,
+          "bm25": 24,
+          "embedding": 46,
+          "rrf60": 8,
+          "pin5": null
+        },
+        {
+          "doc": 545324,
+          "labeled": false,
+          "bm25": 79,
+          "embedding": 11,
+          "rrf60": 9,
+          "pin5": null
+        },
+        {
+          "doc": 597699,
+          "labeled": false,
+          "bm25": 13,
+          "embedding": 93,
+          "rrf60": 10,
+          "pin5": null
+        },
+        {
+          "doc": 158091,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 1,
+          "rrf60": 13,
+          "pin5": 1
+        },
+        {
+          "doc": 192910,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 2,
+          "rrf60": 15,
+          "pin5": 2
+        },
+        {
+          "doc": 29009,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 3,
+          "rrf60": 17,
+          "pin5": 3
+        },
+        {
+          "doc": 57320,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 4,
+          "rrf60": 19,
+          "pin5": 4
+        },
+        {
+          "doc": 115584,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 5,
+          "rrf60": 21,
+          "pin5": 5
+        },
+        {
+          "doc": 414062,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 6,
+          "rrf60": 23,
+          "pin5": null
+        },
+        {
+          "doc": 256833,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 7,
+          "rrf60": 24,
+          "pin5": null
+        },
+        {
+          "doc": 237282,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 8,
+          "rrf60": 26,
+          "pin5": null
+        },
+        {
+          "doc": 277513,
+          "labeled": false,
+          "bm25": null,
+          "embedding": 10,
+          "rrf60": 27,
+          "pin5": null
+        }
+      ]
+    }
+  }
+}
