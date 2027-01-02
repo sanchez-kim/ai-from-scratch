@@ -84,6 +84,27 @@
     "10-ann-recall/results/rebuild-random.json": "968b36d8cc0566fcd5d3282b54b3859e1c05486a584e4c17bc5247e14261a54f",
     "10-ann-recall/results/rebuild-real.json": "969df55b83c7c5034d352d845af8374cf69c0abab2a0c76feec8da72025724b2",
     "10-ann-recall/results/recall-sweep.json": "ad28c6fcb94079e36e6a1f49f4412011d297d3c45f0efdd78b81bb9bf20134b5",
-    "10-ann-recall/results/vectors.json": "91f7ee30be374490ea174aed6528c0208fe584284e5defa24a2879cff2f8be73"
+    "10-ann-recall/results/vectors.json": "91f7ee30be374490ea174aed6528c0208fe584284e5defa24a2879cff2f8be73",
+    "11-rrf-top-k/results/fiqa-audit.json": "5a410a2d5bfcc4b1773689c5cbf5ec39a258df8d148491470e19c3b81c5232d3",
+    "11-rrf-top-k/results/fiqa-embeddings.json": "f1345dcb1f82dc713bb0448a273963354ea2fa772bba40e5f695c2504ddb6267",
+    "11-rrf-top-k/results/fiqa-examples.json": "09aedde14c3d1065c0ffe09b22ca99970c145308c0ba6c5b6d54955dee546419",
+    "11-rrf-top-k/results/fiqa-lengths.json": "79e7d273195740e05b3c24ceca0ba0db68d5bb1c1d600ec9d9def9229b36df2b",
+    "11-rrf-top-k/results/fiqa-metrics.json": "7bfeec3a7b6261e6d6564145aa0b6ac659a0c851308b319ce7c4c3867fce0d8d",
+    "11-rrf-top-k/results/fiqa-rankings.jsonl": "9cd2a2bc631712d2d6e7ecb6532cc33418ca68e271558e27d67e2a64491d2286",
+    "11-rrf-top-k/results/fiqa-ranks.jsonl": "5d6afa0340ddfe3eaa43463c56f1f871c6c829a01f924def93939d6476d65df4",
+    "11-rrf-top-k/results/fiqa-retrieval.json": "9b4dc0695b7a8d1220ad7e504bb34504786e1dbb19782a170c72d3a2ecb9e642",
+    "11-rrf-top-k/results/hypothesis.md": "8fee723e8740306d1dbea8670b0fb9d6557b3083137f271385c48a79d616084d",
+    "11-rrf-top-k/results/input-notes.md": "740b4e986141f54bf84b8c383ab9a74d884890632b7754160b84119e69328525",
+    "11-rrf-top-k/results/lexical-ranks.jsonl": "7c36704ed00f7751a1fc2fc8ee27e497af4fca2fe64c671da17f2d0dd79ec50b",
+    "11-rrf-top-k/results/paraphrase-ranks.jsonl": "a0136524576cbda3c220bd88b8ceea27e6e2a558daec0ecb28f5c1ea0fdc1349",
+    "11-rrf-top-k/results/pytest.log": "1c02526a9b41b5d8fd4134deecad28d0b0d68ad1aa3f871cba535c08d84f4343",
+    "11-rrf-top-k/results/wiki-audit.json": "1386858ccd7ea87dafc53584378506bc3122a4600eb1e26b450ee70db1e30da1",
+    "11-rrf-top-k/results/wiki-examples.json": "f5602e7aa140b09cde587fe0e8f2edf04733004048fa070e927e747cbc9c4e20",
+    "11-rrf-top-k/results/wiki-metrics.json": "b1c19d429b5ad4f23c2cac6cb56645e4f745ef4c4071be710b4979cea9c9d293",
+    "11-rrf-top-k/results/wiki-page-metrics.json": "2e02bc8bc7425884f8c3a181479d57eefd117436744cc1f9d82d5e6be7081f6f",
+    "11-rrf-top-k/results/wiki-pages.json": "889ed83083b14e1721d6e92685a503031c95626d4e4084cc5fc696ebf0c7123f",
+    "11-rrf-top-k/results/wiki-rankings.jsonl": "f5ce7174c05dbae915d81c3cac83a79a5ffee763280789801117ccc30e28da8c",
+    "11-rrf-top-k/results/wiki-retrieval.json": "c863d4f06c2d78a8bd467f28954aeabb6c869c2ab459453864194f2fe90d008e",
+    "11-rrf-top-k/results/worked-moves.json": "93b252e465aeb74d00d652b1e4d2c0de083f99f210e360781bc2a3fa162b22e0"
   }
 }

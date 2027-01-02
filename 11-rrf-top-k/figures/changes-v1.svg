@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 366"
+ width="540" height="549" role="img" aria-labelledby="t d">
+<title id="t">How many questions changed?</title>
+<desc id="d">Paraphrases, 80 gains and 4 losses among 500 questions. FiQA, 42 gains and 8 losses among 648 questions.</desc>
+<style>
+svg{--bg:#fcfcfb;--ink:#0b0b0b;--sub:#52514e;--grid:#dddcd5;
+--card:#f3f2ef;--embed:#eb6834;--rrf:#1baf7a;--rule:#6250d6}
+@media(prefers-color-scheme:dark){
+svg{--bg:#1a1a19;--ink:#f0efec;--sub:#c3c2b7;--grid:#464542;
+--card:#262625;--embed:#d95926;--rrf:#199e70;--rule:#9085e9}
+}
+text{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+font-size:15px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+.small{font-size:14px;fill:var(--sub)}.bold{font-weight:650}
+.head{font-size:19px;font-weight:720;letter-spacing:-.3px}
+.num{font-weight:650;font-size:16px}
+.line{stroke:var(--grid);stroke-width:1}
+
+@media(prefers-reduced-motion:reduce){.moving{animation:none!important;opacity:0}}
+</style>
+<rect width="360" height="366" rx="14" fill="var(--bg)"/>
+<text x="16" y="29" class="head" text-anchor="start">Questions gained and lost</text>
+<text x="16" y="52" class="small" text-anchor="start">Keeping five results versus RRF</text>
+<text x="16" y="87" class="bold" text-anchor="start">Paraphrases</text>
+<text x="344" y="87" class="small" text-anchor="end">500 questions</text>
+<text x="16" y="119" class="" text-anchor="start">Gained</text>
+<rect x="78" y="106" width="164" height="16" rx="3" fill="var(--card)"/>
+<rect x="78" y="106" width="131.20000" height="16" rx="2" fill="var(--embed)"/>
+<text x="344" y="119" class="bold" text-anchor="end">80 (16.0%)</text>
+<text x="16" y="150" class="" text-anchor="start">Lost</text>
+<rect x="78" y="137" width="164" height="16" rx="3" fill="var(--card)"/>
+<rect x="78" y="137" width="6.56000" height="16" rx="2" fill="var(--rrf)"/>
+<text x="344" y="150" class="bold" text-anchor="end">4 (0.8%)</text>
+<text x="78" y="173" class="small" text-anchor="middle">0%</text>
+<text x="160" y="173" class="small" text-anchor="middle">10%</text>
+<text x="242" y="173" class="small" text-anchor="middle">20%</text>
+<path class="line" d="M16 186H344"/>
+<text x="16" y="209" class="bold" text-anchor="start">FiQA</text>
+<text x="344" y="209" class="small" text-anchor="end">648 questions</text>
+<text x="16" y="241" class="" text-anchor="start">Gained</text>
+<rect x="78" y="228" width="164" height="16" rx="3" fill="var(--card)"/>
+<rect x="78" y="228" width="53.14815" height="16" rx="2" fill="var(--embed)"/>
+<text x="344" y="241" class="bold" text-anchor="end">42 (6.5%)</text>
+<text x="16" y="272" class="" text-anchor="start">Lost</text>
+<rect x="78" y="259" width="164" height="16" rx="3" fill="var(--card)"/>
+<rect x="78" y="259" width="10.12346" height="16" rx="2" fill="var(--rrf)"/>
+<text x="344" y="272" class="bold" text-anchor="end">8 (1.2%)</text>
+<text x="78" y="295" class="small" text-anchor="middle">0%</text>
+<text x="160" y="295" class="small" text-anchor="middle">10%</text>
+<text x="242" y="295" class="small" text-anchor="middle">20%</text>
+<text x="16" y="329" class="small" text-anchor="start">A hit needs at least one labeled result</text>
+<text x="16" y="348" class="small" text-anchor="start">in the top ten. Each bar uses all queries.</text>
+</svg>

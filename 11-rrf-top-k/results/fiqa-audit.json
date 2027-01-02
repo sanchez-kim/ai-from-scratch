@@ -1,0 +1,37 @@
+{
+  "fiqa": {
+    "questions": 648,
+    "gains": 42,
+    "losses": 8,
+    "first_place_ties_at_cutoff": [
+      {
+        "qid": 2857,
+        "rank10": 251843,
+        "rank11": 501384,
+        "score": 0.01639344262295082
+      },
+      {
+        "qid": 9824,
+        "rank10": 373170,
+        "rank11": 574777,
+        "score": 0.01639344262295082
+      }
+    ],
+    "gained_by_embedding_rank": {
+      "1": 14,
+      "2": 11,
+      "3": 9,
+      "4": 6,
+      "5": 2
+    },
+    "lost_by_rrf_rank": {
+      "7": 2,
+      "8": 1,
+      "9": 2,
+      "10": 3
+    },
+    "slots_replaced": 1305,
+    "cases_with_new_docs": 574,
+    "full_rrf_orders_checked": 1296
+  }
+}

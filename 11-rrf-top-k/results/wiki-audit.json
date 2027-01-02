@@ -1,0 +1,40 @@
+{
+  "lexical": {
+    "questions": 500,
+    "gains": 0,
+    "losses": 0,
+    "first_place_ties_at_cutoff": [],
+    "gained_by_embedding_rank": {},
+    "lost_by_rrf_rank": {},
+    "slots_replaced": 643,
+    "cases_with_new_docs": 359,
+    "full_rrf_orders_checked": 1000
+  },
+  "paraphrase": {
+    "questions": 500,
+    "gains": 80,
+    "losses": 4,
+    "first_place_ties_at_cutoff": [
+      {
+        "qid": "p446",
+        "rank10": 1339,
+        "rank11": 8743,
+        "score": 0.01639344262295082
+      }
+    ],
+    "gained_by_embedding_rank": {
+      "1": 26,
+      "2": 19,
+      "3": 14,
+      "4": 13,
+      "5": 8
+    },
+    "lost_by_rrf_rank": {
+      "7": 3,
+      "8": 1
+    },
+    "slots_replaced": 1223,
+    "cases_with_new_docs": 479,
+    "full_rrf_orders_checked": 1000
+  }
+}

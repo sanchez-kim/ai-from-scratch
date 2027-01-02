@@ -1,0 +1,54 @@
+{"id": "binary-float", "file": "rules.py", "old": "k = Fraction(k)", "new": "k = float(k)"}
+{"id": "ignore-control", "file": "rules.py", "old": "\"rrf1\": rrf(bm, embedding, 1)", "new": "\"rrf1\": fused"}
+{"id": "wrong-control", "file": "rules.py", "old": "\"rrf1\": rrf(bm, embedding, 1)", "new": "\"rrf1\": rrf(bm, embedding, 2)"}
+{"id": "one-retriever", "file": "rules.py", "old": "for ranking in (bm, embedding):", "new": "for ranking in (bm,):"}
+{"id": "start-at-zero", "file": "rules.py", "old": "enumerate(ranking, 1)", "new": "enumerate(ranking, 0)"}
+{"id": "id-as-text", "file": "rules.py", "old": "-scores[doc], doc", "new": "-scores[doc], str(doc)"}
+{"id": "keep-four", "file": "rules.py", "old": "result = list(embedding[:5])", "new": "result = list(embedding[:4])"}
+{"id": "keep-duplicates", "file": "rules.py", "old": "if doc not in result:", "new": "if True:"}
+{"id": "eleventh-counted", "file": "rules.py", "old": "enumerate(ranking[:10], 1)", "new": "enumerate(ranking[:11], 1)"}
+{"id": "recall-as-hit", "file": "rules.py", "old": "len(ranks) / len(gold)", "new": "int(bool(ranks))"}
+{"id": "wrong-rr", "file": "rules.py", "old": "1 / ranks[0]", "new": "1 / ranks[-1]"}
+{"id": "gain-swap", "file": "rules.py", "old": "\"gains\": counts[0, 1]", "new": "\"gains\": counts[1, 0]"}
+{"id": "drop-cache-backend", "file": "prepare.py", "old": "[backend, name, batch]", "new": "[name, batch]"}
+{"id": "ignore-cache-hash", "file": "prepare.py", "old": " or meta[\"sha256\"] != digest(shard)", "new": ""}
+{"id": "wrong-percentile", "file": "measure.py", "old": "[0.025, 0.975]", "new": "[0.05, 0.95]"}
+{"id": "ignore-seed", "file": "measure.py", "old": "default_rng(SEED)", "new": "default_rng(22)"}
+{"id": "shuffle-input-ids", "file": "retrieve.py", "old": "[doc_ids[i] for i, _ in bm25.search", "new": "[i for i, _ in bm25.search"}
+{"id": "double-count-overlap", "file": "audit.py", "old": "\"protected\": len(protected)", "new": "\"protected\": len(emb[:5]) + len(fused[:5])"}
+{"id": "one-based-loss", "file": "audit.py", "old": "enumerate(fused[:10], 1)", "new": "enumerate(fused[:10])"}
+{"id": "invert-cutoff-docs", "file": "audit.py", "old": "\"rank10\": fused[9],\n            \"rank11\": fused[10]", "new": "\"rank10\": fused[10],\n            \"rank11\": fused[9]"}
+{"id": "accept-incomplete-ranking", "file": "audit.py", "old": "len(emb) < 10", "new": "not emb"}
+{"id": "include-neutral-judgment", "file": "corpus.py", "old": "int(row[\"score\"]) > 0", "new": "int(row[\"score\"]) >= 0"}
+{"id": "skip-invalid-instead-of-rejecting", "file": "corpus.py", "old": "raise ValueError(\"unmatched or repeated relevance label\")", "new": "continue"}
+{"id": "accept-unnormalized", "file": "corpus.py", "old": "or not np.allclose(np.linalg.norm(array, axis=1), 1, atol=1e-5)", "new": "or not np.all(np.isfinite(array))"}
+{"id": "reuse-denominator", "file": "figures/make.py", "old": "{100 * count / n:.1f}", "new": "{100 * count / groups[0][1]:.1f}"}
+{"id": "token-limit-inclusive", "file": "lengths.py", "old": "in docs if n > limit", "new": "in docs if n >= limit"}
+{"id": "duplicate-queries", "file": "measure.py", "old": " or len({r[\"qid\"] for r in rows}) != n", "new": ""}
+{"id": "lost-document-as-lost-query", "file": "measure.py", "old": "sum(t[\"lost_hit\"] for t in first_lost)", "new": "len(first_lost)"}
+{"id": "accept-inconsistent-url", "file": "page_check.py", "old": " or urls.setdefault(url, page) != page", "new": ""}
+{"id": "wrong-relevance-unit", "file": "page_check.py", "old": "pages[label] in {pages[d] for d in top}", "new": "label in top"}
+{"id": "skip-empty-document", "file": "retrieve.py", "old": "for _, text in self.docs:", "new": "for _, text in self.docs:\n            if text == '':\n                continue"}
+{"id": "accept-valid-but-changed-vectors", "file": "retrieve.py", "old": "if digest(path) != expected:", "new": "if not path.is_file():"}
+{"id": "ignore-original-qid", "file": "retrieve.py", "old": "row[\"qid\"], row[\"group\"], row[\"gold\"]", "new": "old[\"query_id\"], row[\"group\"], row[\"gold\"]"}
+{"id": "ignore-rank-drift", "file": "retrieve.py", "old": "if rank != old[f\"rank_top{cutoff}\"][name]:", "new": "if rank and rank > cutoff:"}
+{"id": "encode-all-as-documents", "file": "prepare.py", "old": "is_query=name == \"queries\"", "new": "is_query=False"}
+{"id": "wrong-ideal-gain", "file": "rules.py", "old": "min(len(gold), 10)", "new": "len(gold)"}
+{"id": "dedup-after-truncation", "file": "rules.py", "old": "for doc in fused:", "new": "for doc in fused[:5]:"}
+{"id": "swap-bar-series", "file": "figures/make.py", "old": "counts[\"gains\"], counts[\"losses\"]", "new": "counts[\"losses\"], counts[\"gains\"]"}
+{"id": "chart-mismatched-scale", "file": "figures/make.py", "old": "width = 164 * (100 * count / n)", "new": "width = 164 * (100 * count / groups[0][1])"}
+{"id": "wrong-cutoff-rival", "file": "figures/make.py", "old": "rival = fused[9]", "new": "rival = fused[10]"}
+{"id": "swap-before-and-after", "file": "figures/make.py", "old": "\"before\", \"after\"", "new": "\"after\", \"before\""}
+{"id": "keep-animating-on-reduced-motion", "file": "figures/make.py", "old": "prefers-reduced-motion:reduce", "new": "prefers-reduced-motion:no-preference"}
+{"id": "force-eager-tokenization", "file": "retrieve.py", "old": "for _, text in self.docs:\n            yield self.tokenize(text)", "new": "yield from [self.tokenize(text) for _, text in self.docs]"}
+{"id": "tie-break-by-larger-id", "file": "rules.py", "old": "-scores[doc], doc", "new": "-scores[doc], -doc"}
+{"id": "omit-limit-after-restart", "file": "prepare.py", "old": "meta[\"max_tokens\"] = limit", "new": "if embed._model is not None:\n        meta[\"max_tokens\"] = limit"}
+{"id": "use-default-limit", "file": "prepare.py", "old": "meta[\"max_tokens\"] = limit", "new": "meta[\"max_tokens\"] = 512"}
+{"id": "ignore-tokenizer-disagreement", "file": "prepare.py", "old": "if embed._model is not None and limit != embed._model.max_seq_length:", "new": "if False:"}
+{"id": "valid-limit-source", "file": "prepare.py", "old": "meta[\"max_tokens\"] = limit", "new": "meta[\"max_tokens\"] = embed._model.max_seq_length if embed._model is not None else limit", "control": true}
+{"id": "valid-list-order", "file": "rules.py", "old": "for ranking in (bm, embedding):", "new": "for ranking in (embedding, bm):", "control": true}
+{"id": "valid-fraction-syntax", "file": "rules.py", "old": "1 / (k + rank)", "new": "Fraction(1, k + rank)", "control": true}
+{"id": "valid-cache-format", "file": "prepare.py", "old": "json.dumps([backend, name, batch])", "new": "json.dumps([backend, name, batch], separators=(\",\", \":\"))", "control": true}
+{"id": "valid-prefix", "file": "rules.py", "old": "result = list(embedding[:5])", "new": "result = [*embedding[:5]]", "control": true}
+{"id": "valid-token-yield", "file": "retrieve.py", "old": "for _, text in self.docs:\n            yield self.tokenize(text)", "new": "yield from (self.tokenize(doc[1]) for doc in self.docs)", "control": true}
+{"id": "valid-list-comprehension", "file": "rules.py", "old": "[doc for doc, _ in scored_rrf(bm, embedding, k)]", "new": "[pair[0] for pair in scored_rrf(bm, embedding, k)]", "control": true}

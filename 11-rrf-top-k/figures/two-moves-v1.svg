@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420"
+ width="540" height="630" role="img" aria-labelledby="t d">
+<title id="t">One gain and one loss</title>
+<desc id="d">Question p001, paragraph 48 moves from 11 to 1. Question p200, paragraph 3969 moves from 7 to 11.</desc>
+<style>
+svg{--bg:#fcfcfb;--ink:#0b0b0b;--sub:#52514e;--grid:#dddcd5;
+--card:#f3f2ef;--embed:#eb6834;--rrf:#1baf7a;--rule:#6250d6}
+@media(prefers-color-scheme:dark){
+svg{--bg:#1a1a19;--ink:#f0efec;--sub:#c3c2b7;--grid:#464542;
+--card:#262625;--embed:#d95926;--rrf:#199e70;--rule:#9085e9}
+}
+text{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+font-size:15px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+.small{font-size:14px;fill:var(--sub)}.bold{font-weight:650}
+.head{font-size:19px;font-weight:720;letter-spacing:-.3px}
+.num{font-weight:650;font-size:16px}
+.line{stroke:var(--grid);stroke-width:1}
+.travel0{animation:slide0 5s ease-in-out infinite}
+@keyframes slide0{
+0%,15%{transform:translate(0px,0px);opacity:0}
+24%{transform:translate(0px,0px);opacity:1}
+66%{transform:translate(90px,-184px);opacity:1}
+78%,100%{transform:translate(90px,-184px);opacity:0}
+}
+.travel1{animation:slide1 5s ease-in-out infinite}
+@keyframes slide1{
+0%,15%{transform:translate(0px,0px);opacity:0}
+24%{transform:translate(0px,0px);opacity:1}
+66%{transform:translate(90px,82px);opacity:1}
+78%,100%{transform:translate(90px,82px);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.moving{animation:none!important;opacity:0}}
+</style>
+<rect width="360" height="420" rx="14" fill="var(--bg)"/>
+<text x="16" y="29" class="head" text-anchor="start">One hit gained, one hit lost</text>
+<text x="16" y="53" class="small" text-anchor="start">Each chart shows a different question.</text>
+<rect x="12" y="72" width="164" height="284" rx="10" fill="var(--card)"/>
+<text x="94" y="96" class="bold" text-anchor="middle">p001  ·  ID 48</text>
+<text x="49" y="124" class="small" text-anchor="middle">RRF</text>
+<text x="139" y="124" class="small" text-anchor="middle">Keep 5</text>
+<path class="line" d="M44 150h10"/>
+<path class="line" d="M134 150h10"/>
+<path class="line" d="M44 167h10"/>
+<path class="line" d="M134 167h10"/>
+<path class="line" d="M44 184h10"/>
+<path class="line" d="M134 184h10"/>
+<path class="line" d="M44 201h10"/>
+<path class="line" d="M134 201h10"/>
+<path class="line" d="M44 218h10"/>
+<path class="line" d="M134 218h10"/>
+<path class="line" d="M44 235h10"/>
+<path class="line" d="M134 235h10"/>
+<path class="line" d="M44 252h10"/>
+<path class="line" d="M134 252h10"/>
+<path class="line" d="M44 269h10"/>
+<path class="line" d="M134 269h10"/>
+<path class="line" d="M44 286h10"/>
+<path class="line" d="M134 286h10"/>
+<path class="line" d="M44 303h10"/>
+<path class="line" d="M134 303h10"/>
+<path class="line" d="M44 334h10"/>
+<path class="line" d="M134 334h10"/>
+<path d="M20 318.5h148" stroke="var(--sub)" stroke-dasharray="3 4"/>
+<path d="M49 334 L139 150" fill="none" stroke="var(--rule)" stroke-width="2.5"/>
+<circle cx="49" cy="334" r="6" fill="var(--rrf)" stroke="var(--bg)" stroke-width="2"/>
+<circle cx="139" cy="150" r="6" fill="var(--embed)" stroke="var(--bg)" stroke-width="2"/>
+<text x="37" y="339" class="num" text-anchor="end">11</text>
+<text x="151" y="155" class="num" text-anchor="start">1</text>
+<circle cx="49" cy="334" r="4.5" fill="var(--ink)" class="moving travel0"/>
+<rect x="184" y="72" width="164" height="284" rx="10" fill="var(--card)"/>
+<text x="266" y="96" class="bold" text-anchor="middle">p200  ·  ID 3969</text>
+<text x="221" y="124" class="small" text-anchor="middle">RRF</text>
+<text x="311" y="124" class="small" text-anchor="middle">Keep 5</text>
+<path class="line" d="M216 150h10"/>
+<path class="line" d="M306 150h10"/>
+<path class="line" d="M216 167h10"/>
+<path class="line" d="M306 167h10"/>
+<path class="line" d="M216 184h10"/>
+<path class="line" d="M306 184h10"/>
+<path class="line" d="M216 201h10"/>
+<path class="line" d="M306 201h10"/>
+<path class="line" d="M216 218h10"/>
+<path class="line" d="M306 218h10"/>
+<path class="line" d="M216 235h10"/>
+<path class="line" d="M306 235h10"/>
+<path class="line" d="M216 252h10"/>
+<path class="line" d="M306 252h10"/>
+<path class="line" d="M216 269h10"/>
+<path class="line" d="M306 269h10"/>
+<path class="line" d="M216 286h10"/>
+<path class="line" d="M306 286h10"/>
+<path class="line" d="M216 303h10"/>
+<path class="line" d="M306 303h10"/>
+<path class="line" d="M216 334h10"/>
+<path class="line" d="M306 334h10"/>
+<path d="M192 318.5h148" stroke="var(--sub)" stroke-dasharray="3 4"/>
+<path d="M221 252 L311 334" fill="none" stroke="var(--rule)" stroke-width="2.5"/>
+<circle cx="221" cy="252" r="6" fill="var(--rrf)" stroke="var(--bg)" stroke-width="2"/>
+<circle cx="311" cy="334" r="6" fill="var(--embed)" stroke="var(--bg)" stroke-width="2"/>
+<text x="209" y="257" class="num" text-anchor="end">7</text>
+<text x="323" y="339" class="num" text-anchor="start">11</text>
+<circle cx="221" cy="252" r="4.5" fill="var(--ink)" class="moving travel1"/>
+<text x="16" y="382" class="small" text-anchor="start">The dashed line marks the cutoff.</text>
+<text x="16" y="402" class="small" text-anchor="start">Rank 11 is the first result left out.</text>
+</svg>

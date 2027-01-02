@@ -1,0 +1,24 @@
+{
+  "started": "2026-12-27T00:26:49.860915+09:00",
+  "uptime_before": "0:26  up 65 days, 14:04, 19 users, load averages: 136.10 80.02 44.11",
+  "k1": 1.5,
+  "b": 0.75,
+  "depth": 100,
+  "dtype": "float64",
+  "bm25_sha256": "65647e43a7bd30d078de508c5c9ca528418beb114c8379202358306b1a500c57",
+  "bge-small-en-v1.5-5c38ec7c405e-docs.npy": "86226b14695a25f741f9529cc33787b9d6f59631946e33b5e4a37436cffc6239",
+  "bge-small-en-v1.5-5c38ec7c405e-queries.npy": "b862e495a220645055e389ec4f90e53045957890161ae38ac97a5066500beafd",
+  "sources": {
+    "08-bm25/data/corpus.jsonl": "2de3c24815bcc564fb8ad78691832e54279fc0d304d4eef13c98d0643456bcba",
+    "08-bm25/results/queries.jsonl": "0b53011c3a623db8aaf59d1190ba9eaa054472f6ffcac18fb169d06282d1d6ff"
+  },
+  "old_rank_checks": 6000,
+  "documents": 10000,
+  "queries": 1000,
+  "labels": 1000,
+  "multiple": 0,
+  "blanks": 0,
+  "blank_labels": [],
+  "rankings_sha256": "f5ce7174c05dbae915d81c3cac83a79a5ffee763280789801117ccc30e28da8c",
+  "rrf_list_checks": 2000
+}

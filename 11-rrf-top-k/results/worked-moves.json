@@ -1,0 +1,30 @@
+[
+  {
+    "qid": "p001",
+    "doc": 48,
+    "before": 11,
+    "after": 1,
+    "bm": null,
+    "embedding": 1,
+    "score": 0.01639344262295082,
+    "cutoff_doc": 3450,
+    "cutoff_score": 0.0174410189607758,
+    "cutoff_bm": 34,
+    "cutoff_embedding": 87,
+    "prefix_present": 3
+  },
+  {
+    "qid": "p200",
+    "doc": 3969,
+    "before": 7,
+    "after": 11,
+    "bm": 77,
+    "embedding": 8,
+    "score": 0.02200515242593388,
+    "cutoff_doc": 4018,
+    "cutoff_score": 0.02120734908136483,
+    "cutoff_bm": 15,
+    "cutoff_embedding": 67,
+    "prefix_present": 1
+  }
+]
