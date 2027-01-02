@@ -10,6 +10,7 @@ from importlib.metadata import version
 
 import numpy as np
 from corpus import DATA, DIGEST, OUT, PART9, REVISION, digest, fiqa, unit_vectors
+from lengths import load_tokenizer
 
 
 def encode_chunks(folder, name, texts, encode, size=2048, backend=""):
@@ -85,8 +86,12 @@ def main():
                 json.dumps([r[0] for r in rows]).encode()
             ).hexdigest(),
         }
-    if embed._model is not None:
-        meta["max_tokens"] = embed._model.max_seq_length
+    # A fully cached run never loads the encoder. Use the same pinned tokenizer
+    # as lengths.py and reject a disagreement when the model is available.
+    limit = load_tokenizer(embed.MODEL).model_max_length
+    if embed._model is not None and limit != embed._model.max_seq_length:
+        raise ValueError("tokenizer and encoder have different input limits")
+    meta["max_tokens"] = limit
     meta["finished"] = datetime.now().astimezone().isoformat()
     (OUT / "fiqa-embeddings.json").write_text(json.dumps(meta, indent=2) + "\n")
 

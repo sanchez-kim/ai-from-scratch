@@ -97,7 +97,7 @@
     "11-rrf-top-k/results/input-notes.md": "740b4e986141f54bf84b8c383ab9a74d884890632b7754160b84119e69328525",
     "11-rrf-top-k/results/lexical-ranks.jsonl": "7c36704ed00f7751a1fc2fc8ee27e497af4fca2fe64c671da17f2d0dd79ec50b",
     "11-rrf-top-k/results/paraphrase-ranks.jsonl": "a0136524576cbda3c220bd88b8ceea27e6e2a558daec0ecb28f5c1ea0fdc1349",
-    "11-rrf-top-k/results/pytest.log": "56b63386fdb4f93ea51fd7c31fab96fbeba5688808adc6fcc43ff574cc5e6d2f",
+    "11-rrf-top-k/results/pytest.log": "1c02526a9b41b5d8fd4134deecad28d0b0d68ad1aa3f871cba535c08d84f4343",
     "11-rrf-top-k/results/wiki-audit.json": "1386858ccd7ea87dafc53584378506bc3122a4600eb1e26b450ee70db1e30da1",
     "11-rrf-top-k/results/wiki-examples.json": "f5602e7aa140b09cde587fe0e8f2edf04733004048fa070e927e747cbc9c4e20",
     "11-rrf-top-k/results/wiki-metrics.json": "b1c19d429b5ad4f23c2cac6cb56645e4f745ef4c4071be710b4979cea9c9d293",

@@ -81,6 +81,8 @@ Both models receive title, newline and text. BM25 uses the complete document. Th
 
 The model and input SHA-256 values and vector shapes appear in `results/fiqa-embeddings.json` and the two `*-retrieval.json` files. The loader also checks numerical ID order. Metadata including local time, uptime and hardware-dependent vector bytes can differ after a fresh embedding run. No latency comparison is intended. If a completed shard fails a cache check, move the local cache aside before a fresh run.
 
+`prepare.py` can resume from matching shards in `data/fiqa-shards/`. Keep the local tokenizer for the same model revision. Even when every vector is cached, the script reads the tokenizer limit offline so the metadata for a repeat run still includes `max_tokens`. When the encoder is loaded, its limit must agree.
+
 ## Attribution and scope
 
 - The synthetic questions and paragraph IDs come from [Part 8](https://github.com/sanchez-kim/ai-from-scratch/tree/fca3b5e47bda21c40ce75426120a83db2e45ecc0/08-bm25) and the [Simple English Wikipedia snapshot](https://huggingface.co/datasets/wikimedia/wikipedia/blob/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/README.md). The snapshot card lists CC BY-SA 3.0 and GFDL. No Wikipedia text or generated query text is redistributed here.

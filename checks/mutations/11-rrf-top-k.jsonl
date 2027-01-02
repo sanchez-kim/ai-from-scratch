@@ -42,6 +42,10 @@
 {"id": "keep-animating-on-reduced-motion", "file": "figures/make.py", "old": "prefers-reduced-motion:reduce", "new": "prefers-reduced-motion:no-preference"}
 {"id": "force-eager-tokenization", "file": "retrieve.py", "old": "for _, text in self.docs:\n            yield self.tokenize(text)", "new": "yield from [self.tokenize(text) for _, text in self.docs]"}
 {"id": "tie-break-by-larger-id", "file": "rules.py", "old": "-scores[doc], doc", "new": "-scores[doc], -doc"}
+{"id": "omit-limit-after-restart", "file": "prepare.py", "old": "meta[\"max_tokens\"] = limit", "new": "if embed._model is not None:\n        meta[\"max_tokens\"] = limit"}
+{"id": "use-default-limit", "file": "prepare.py", "old": "meta[\"max_tokens\"] = limit", "new": "meta[\"max_tokens\"] = 512"}
+{"id": "ignore-tokenizer-disagreement", "file": "prepare.py", "old": "if embed._model is not None and limit != embed._model.max_seq_length:", "new": "if False:"}
+{"id": "valid-limit-source", "file": "prepare.py", "old": "meta[\"max_tokens\"] = limit", "new": "meta[\"max_tokens\"] = embed._model.max_seq_length if embed._model is not None else limit", "control": true}
 {"id": "valid-list-order", "file": "rules.py", "old": "for ranking in (bm, embedding):", "new": "for ranking in (embedding, bm):", "control": true}
 {"id": "valid-fraction-syntax", "file": "rules.py", "old": "1 / (k + rank)", "new": "Fraction(1, k + rank)", "control": true}
 {"id": "valid-cache-format", "file": "prepare.py", "old": "json.dumps([backend, name, batch])", "new": "json.dumps([backend, name, batch], separators=(\",\", \":\"))", "control": true}

@@ -21,14 +21,19 @@ def input_stats(docs, queries, limit):
     }
 
 
+def load_tokenizer(model):
+    from transformers import AutoTokenizer
+
+    return AutoTokenizer.from_pretrained(
+        model, revision=REVISION, local_files_only=True, trust_remote_code=False
+    )
+
+
 def main():
     sys.path.insert(0, str(PART9))
     from hybrid.embed import MODEL, QUERY_PREFIX
-    from transformers import AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained(
-        MODEL, revision=REVISION, local_files_only=True, trust_remote_code=False
-    )
+    tok = load_tokenizer(MODEL)
 
     def lengths(rows, prefix=""):
         size = 256
